@@ -1,0 +1,8 @@
+@import
+
+class @controller extends BaseController {
+  @override
+  void onInit() {
+    super.onInit();
+  }
+}

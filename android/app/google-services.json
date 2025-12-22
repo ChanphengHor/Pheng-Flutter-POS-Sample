@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1071806264336",
+    "project_id": "pos-system-a0ce2",
+    "storage_bucket": "pos-system-a0ce2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1071806264336:android:e1e016a11dab5c7967c695",
+        "android_client_info": {
+          "package_name": "com.example.ios"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAU9AXplN0lN6mtthGBJjVYvrhiEb4VgFU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1071806264336:android:8442198c37bc8b6767c695",
+        "android_client_info": {
+          "package_name": "com.meow.pos_flutter.flutter_pos_sample"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAU9AXplN0lN6mtthGBJjVYvrhiEb4VgFU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
