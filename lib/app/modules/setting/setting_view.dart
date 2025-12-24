@@ -4,8 +4,8 @@ import 'package:get/get.dart';
 
 import 'setting_controller.dart';
 
-class SettingView extends GetView<SettingController> {
-  const SettingView({Key? key}) : super(key: key);
+class SettingView extends GetView<SettingScreenController> {
+  const SettingView({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(

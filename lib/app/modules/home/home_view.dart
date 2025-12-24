@@ -1,32 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_pos_sample/extension/extension.dart';
 import 'package:get/get.dart';
 
-import '../../../providers/app_manager_provider.dart';
+import '../../controllers/user_controller.dart';
 import 'home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
   const HomeView({super.key});
   @override
   Widget build(BuildContext context) {
+    final userController = Get.find<UserController>();
     return Scaffold(
       appBar: AppBar(
         title: const Text('HomeView'),
         centerTitle: true,
       ),
       body: Center(
-        child: Consumer(
-          builder: (context, ref, _) {
-            final appManager = ref.watch(appManagerProvider);
-
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Obx(() => Text('UUID: ${controller.uuid.value}')),
-                Text('User: ${appManager?.user.name}'),
-              ],
-            );
-          },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Obx(() => Text('UUID: ${userController.user.id.toSafeString()}')),
+            ElevatedButton(onPressed: () {
+            }, child: const Text('Logout')),
+          ],
         ),
       ),
     );

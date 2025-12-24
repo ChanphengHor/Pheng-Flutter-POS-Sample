@@ -1,13 +1,15 @@
 
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide User;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
-import 'package:flutter_pos_sample/providers/app_manager_provider.dart';
+import 'package:flutter_pos_sample/app/routes/app_pages.dart';
+import 'package:flutter_pos_sample/extension/extension.dart';
 import 'package:flutter_pos_sample/util/get_dialog.dart';
 import 'package:get/get.dart';
 
-import '../../routes/app_pages.dart';
+import '../../controllers/user_controller.dart';
+import '../../entities/user.dart';
 
 class LoginController extends BaseController {
 
@@ -22,9 +24,6 @@ class LoginController extends BaseController {
 
   bool get isUsernameEmpty => usernameController.text.isEmpty;
   bool get isPasswordEmpty => passwordController.text.isEmpty;
-
-  /// injected from the View (because View has ref)
-  late Future<bool> Function(String email, String password) doLogin;
 
   @override
   void onInit() {
@@ -45,7 +44,7 @@ class LoginController extends BaseController {
   }
 
   /// Entry point from the UI button
-  Future<bool> onTapLogin(BuildContext context) async {
+  void onTapLogin(BuildContext context) async {
     FocusScope.of(context).unfocus();
 
     if (isUsernameEmpty) {
@@ -56,7 +55,7 @@ class LoginController extends BaseController {
             focusUsername.requestFocus()
           }
       );
-      return false;
+      return;
     }
 
     if (isPasswordEmpty) {
@@ -67,26 +66,49 @@ class LoginController extends BaseController {
             focusPassword.requestFocus()
           }
       );
-      return false;
+      return;
     }
 
     try {
       showLoading();
 
-      return await doLogin(usernameController.text, passwordController.text);
+      final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: usernameController.text.trim(),
+        password: passwordController.text,
+      );
+
+      final u = cred.user;
+      if (u != null) {
+
+        // Create User from API response
+        final user = User(
+          id: u.uid.toSafeString(),
+          name: u.displayName.toSafeString(),
+          token: u.refreshToken.toSafeString(),
+        );
+
+        // Get controller and set user
+        final userController = Get.find<UserController>();
+        userController.setUser(user);
+        Get.offAllNamed(Routes.HOME);
+      } else {
+        throw FirebaseAuthException(code: 'user-not-found');
+      }
 
     } catch (e) {
       e.printError();
+      var message = 'Login Failed';
       if (e is FirebaseAuthException) {
-        alertConfirm(
-            title: 'Info',
-            message: 'Login Failed\nErrorcode: ${e.code}',
-            onConfirm: () => {
-              focusUsername.requestFocus()
-            }
-        );
+        message = 'Login Failed\nErrorcode: ${e.code}';
       }
-      return false;
+
+      alertConfirm(
+          title: 'Info',
+          message: message,
+          onConfirm: () => {
+            focusUsername.requestFocus()
+          }
+      );
     } finally {
       hideLoading();
     }

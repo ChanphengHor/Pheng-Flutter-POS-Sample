@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import '../../main_binding.dart';
 import '../modules/home/home_binding.dart';
 import '../modules/home/home_view.dart';
 import '../modules/intro/intro_binding.dart';
@@ -8,6 +9,8 @@ import '../modules/login/login_binding.dart';
 import '../modules/login/login_view.dart';
 import '../modules/setting/setting_binding.dart';
 import '../modules/setting/setting_view.dart';
+import '../modules/user_register/user_register_binding.dart';
+import '../modules/user_register/user_register_view.dart';
 
 part 'app_routes.dart';
 
@@ -15,6 +18,7 @@ class AppPages {
   AppPages._();
 
   static const INITIAL = Routes.INTRO;
+  static final INITIAL_BINDING = MainBinding();
 
   static final routes = [
     GetPage(
@@ -36,6 +40,11 @@ class AppPages {
       name: _Paths.SETTING,
       page: () => const SettingView(),
       binding: SettingBinding(),
+    ),
+    GetPage(
+      name: _Paths.USER_REGISTER,
+      page: () => const UserRegisterView(),
+      binding: UserRegisterBinding(),
     ),
   ];
 }

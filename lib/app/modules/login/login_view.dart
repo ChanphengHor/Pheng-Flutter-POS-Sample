@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_view.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 
-import '../../../providers/app_manager_provider.dart';
 import '../../routes/app_pages.dart';
 import 'login_controller.dart';
 
@@ -81,16 +79,54 @@ class LoginView extends BaseView<LoginController> {
 
                                       const SizedBox(height: 14.00),
 
-                                      Obx(() {
-                                        return CheckboxListTile(
-                                          value: controller.autoLogin.value,
-                                          onChanged: (v) => controller.autoLogin.toggle(),
-                                          title: const Text('Auto Login'),
-                                          controlAffinity: ListTileControlAffinity.leading, // checkbox on the left
-                                          contentPadding: const EdgeInsets.only(left: 0, right: 80),
-                                          titleAlignment: ListTileTitleAlignment.center,
-                                        );
-                                      }),
+                                      Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            InkWell(
+                                              onTap: () => controller.autoLogin.toggle(),
+                                              borderRadius: BorderRadius.circular(8),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Padding(
+                                                    padding: const EdgeInsets.all(8.0),
+                                                    child: Row(
+                                                      children: [
+                                                        Obx(() => Checkbox(
+                                                          value: controller.autoLogin.value,
+                                                          onChanged: (v) => controller.autoLogin.toggle(),
+                                                          splashRadius: 0,
+
+                                                          // remove checkbox padding
+                                                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                          visualDensity: const VisualDensity(
+                                                            horizontal: -4,
+                                                            vertical: -4,
+                                                          )
+                                                        )),
+                                                        const SizedBox(width: 8),
+                                                        const Text('Auto Login'),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+
+                                            InkWell(
+                                              onTap: () {
+                                                Get.toNamed(Routes.USER_REGISTER);
+                                              },
+                                              // make the ripple animation radius
+                                              borderRadius: BorderRadius.circular(8),
+                                              child:  Padding(
+                                                padding: const EdgeInsets.all(8),
+                                                child: const Text('Register'),
+                                              ),
+                                            )
+                                          ]
+                                      )
                                     ]
                                 ),
                               ),
@@ -103,29 +139,20 @@ class LoginView extends BaseView<LoginController> {
                 // button login
                 Padding(
                   padding: const EdgeInsets.only(left: 8, right: 8, top: 0, bottom: 8),
-                  child: Consumer(
-                    builder: (context, ref, _) {
-
-                      // inject once per build (safe), controller uses it later
-                      controller.doLogin = ref.read(authServiceProvider).loginWithEmail;
-
-                      return ElevatedButton(
-                        onPressed: () async {
-                          FocusScope.of(context).unfocus();
-                          final ok = await controller.onTapLogin(context);
-                          if (ok) Get.offAllNamed(Routes.HOME);
-                        },
-                        style: const ButtonStyle(
-                          foregroundColor: WidgetStatePropertyAll(Colors.white),
-                          backgroundColor: WidgetStatePropertyAll(Colors.blue),
-                          minimumSize: WidgetStatePropertyAll(Size(double.infinity, 50)),
-                          shape: WidgetStatePropertyAll(RoundedRectangleBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(10)),
-                          )),
-                        ),
-                        child: const Text('Login'),
-                      );
-                    }
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      FocusScope.of(context).unfocus();
+                      controller.onTapLogin(context);
+                    },
+                    style: const ButtonStyle(
+                      foregroundColor: WidgetStatePropertyAll(Colors.white),
+                      backgroundColor: WidgetStatePropertyAll(Colors.blue),
+                      minimumSize: WidgetStatePropertyAll(Size(double.infinity, 50)),
+                      shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(10)),
+                      )),
+                    ),
+                    child: const Text('Login'),
                   ),
                 ),
               ]

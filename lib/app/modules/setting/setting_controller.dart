@@ -1,6 +1,6 @@
 import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
 
-class SettingController extends BaseController {
+class SettingScreenController extends BaseController {
   @override
   void onInit() {
     super.onInit();
