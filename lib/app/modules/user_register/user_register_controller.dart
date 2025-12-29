@@ -1,23 +1,24 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
 import 'package:get/get.dart';
 
-class UserRegisterController extends GetxController {
-  //TODO: Implement UserRegisterController
+import '../common/title_bar_state.dart';
 
-  final count = 0.obs;
-  @override
-  void onInit() {
-    super.onInit();
-  }
+class UserRegisterController extends BaseController {
+
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+
+  final obscurePassword = true.obs;
+  final obscureConfirmPassword = true.obs;
 
   @override
   void onReady() {
     super.onReady();
+
+    configureTitleBar(TitleBarState.back(title: "Register"));
+
   }
 
-  @override
-  void onClose() {
-    super.onClose();
-  }
-
-  void increment() => count.value++;
 }

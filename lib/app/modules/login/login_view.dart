@@ -16,84 +16,78 @@ class LoginView extends BaseView<LoginController> {
         FocusScope.of(context).unfocus();
       },
       child: Scaffold(
-        body: SafeArea(
-          child: Column(
-              children: [
-                // My Custom AppBar View Title
-                Container(
-                  width: double.infinity,
-                  height: 50,
-                  color: Colors.blue,
-                  alignment: Alignment.center,
-                  child: const Text("Title"),
-                ),
+        body: Column(
+            children: [
+              // Login contents
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Container(
+                      alignment: Alignment.topCenter,
+                      padding: const EdgeInsets.all(6),
+                      child: Column(
+                          children: [
+                            const SizedBox(height: 50.00),
 
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Container(
-                        alignment: Alignment.topCenter,
-                        padding: const EdgeInsets.all(6),
-                        child: Column(
-                            children: [
-                              const SizedBox(height: 50.00),
-                              const Text(
-                                'Login Screen',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 30,
-                                ),
+                            const Text(
+                              'Login Screen',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 30,
                               ),
-                              Container(
-                                padding: const EdgeInsets.only(top: 80, bottom: 50, left: 24, right: 24),
-                                child: Column(
-                                    children: [
-                                      TextField(
-                                        controller: controller.usernameController,
-                                        focusNode: controller.focusUsername,
-                                        decoration: const InputDecoration(
-                                          labelText: "Username",
-                                          border: OutlineInputBorder(),
-                                        ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.only(top: 80, bottom: 50, left: 24, right: 24),
+                              child: Column(
+                                  children: [
+                                    TextField(
+                                      controller: controller.usernameController,
+                                      focusNode: controller.focusUsername,
+                                      autofocus: false,
+                                      decoration: const InputDecoration(
+                                        labelText: "Username",
+                                        border: OutlineInputBorder(),
                                       ),
-                                      const SizedBox(height: 14.00),
-                                      Obx(() {
-                                        return TextField(
-                                            controller: controller.passwordController,
-                                            obscureText: controller.obscurePassword.value,
-                                            focusNode: controller.focusPassword,
-                                            decoration: InputDecoration(
-                                              labelText: "Password",
-                                              border: const OutlineInputBorder(),
-                                              suffixIcon: IconButton(
-                                                icon: Icon(
-                                                  controller.obscurePassword.value
-                                                      ? Icons.visibility
-                                                      : Icons.visibility_off,
-                                                ),
-                                                onPressed: () => controller.obscurePassword.toggle(),
+                                    ),
+                                    const SizedBox(height: 14.00),
+                                    Obx(() {
+                                      return TextField(
+                                          controller: controller.passwordController,
+                                          obscureText: controller.obscurePassword.value,
+                                          focusNode: controller.focusPassword,
+                                          autofocus: false,
+                                          decoration: InputDecoration(
+                                            labelText: "Password",
+                                            border: const OutlineInputBorder(),
+                                            suffixIcon: IconButton(
+                                              icon: Icon(
+                                                controller.obscurePassword.value
+                                                    ? Icons.visibility
+                                                    : Icons.visibility_off,
                                               ),
-                                            )
-                                        );
-                                      }),
+                                              onPressed: () => controller.obscurePassword.toggle(),
+                                            ),
+                                          )
+                                      );
+                                    }),
 
-                                      const SizedBox(height: 14.00),
+                                    const SizedBox(height: 14.00),
 
-                                      Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                          children: [
-                                            InkWell(
-                                              onTap: () => controller.autoLogin.toggle(),
-                                              borderRadius: BorderRadius.circular(8),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Padding(
-                                                    padding: const EdgeInsets.all(8.0),
-                                                    child: Row(
-                                                      children: [
-                                                        Obx(() => Checkbox(
+                                    Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          InkWell(
+                                            onTap: () => controller.autoLogin.toggle(),
+                                            borderRadius: BorderRadius.circular(8),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Padding(
+                                                  padding: const EdgeInsets.all(8.0),
+                                                  child: Row(
+                                                    children: [
+                                                      Obx(() => Checkbox(
                                                           value: controller.autoLogin.value,
                                                           onChanged: (v) => controller.autoLogin.toggle(),
                                                           splashRadius: 0,
@@ -104,60 +98,62 @@ class LoginView extends BaseView<LoginController> {
                                                             horizontal: -4,
                                                             vertical: -4,
                                                           )
-                                                        )),
-                                                        const SizedBox(width: 8),
-                                                        const Text('Auto Login'),
-                                                      ],
-                                                    ),
+                                                      )),
+                                                      const SizedBox(width: 8),
+                                                      const Text('Auto Login'),
+                                                    ],
                                                   ),
-                                                ],
-                                              ),
+                                                ),
+                                              ],
                                             ),
+                                          ),
 
-                                            InkWell(
-                                              onTap: () {
-                                                Get.toNamed(Routes.USER_REGISTER);
-                                              },
-                                              // make the ripple animation radius
-                                              borderRadius: BorderRadius.circular(8),
-                                              child:  Padding(
-                                                padding: const EdgeInsets.all(8),
-                                                child: const Text('Register'),
-                                              ),
-                                            )
-                                          ]
-                                      )
-                                    ]
-                                ),
+                                          InkWell(
+                                            onTap: () {
+                                              controller.focusUsername.unfocus();
+                                              controller.focusPassword.unfocus();
+                                              Get.toNamed(Routes.USER_REGISTER);
+                                            },
+                                            // make the ripple animation radius
+                                            borderRadius: BorderRadius.circular(8),
+                                            child:  Padding(
+                                              padding: const EdgeInsets.all(8),
+                                              child: const Text('Register'),
+                                            ),
+                                          )
+                                        ]
+                                    )
+                                  ]
                               ),
-                            ]
-                        )
-                    ),
+                            ),
+                          ]
+                      )
                   ),
                 ),
+              ),
 
-                // button login
-                Padding(
-                  padding: const EdgeInsets.only(left: 8, right: 8, top: 0, bottom: 8),
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      FocusScope.of(context).unfocus();
-                      controller.onTapLogin(context);
-                    },
-                    style: const ButtonStyle(
-                      foregroundColor: WidgetStatePropertyAll(Colors.white),
-                      backgroundColor: WidgetStatePropertyAll(Colors.blue),
-                      minimumSize: WidgetStatePropertyAll(Size(double.infinity, 50)),
-                      shape: WidgetStatePropertyAll(RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
-                      )),
-                    ),
-                    child: const Text('Login'),
+              // button login
+              Padding(
+                padding: const EdgeInsets.only(left: 8, right: 8, top: 0, bottom: 8),
+                child: ElevatedButton(
+                  onPressed: () async {
+                    FocusScope.of(context).unfocus();
+                    controller.onTapLogin(context);
+                  },
+                  style: const ButtonStyle(
+                    foregroundColor: WidgetStatePropertyAll(Colors.white),
+                    backgroundColor: WidgetStatePropertyAll(Colors.blue),
+                    minimumSize: WidgetStatePropertyAll(Size(double.infinity, 50)),
+                    shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                    )),
                   ),
+                  child: const Text('Login'),
                 ),
-              ]
-          ),
-        ),
+              ),
+
+            ]
+        )
       ),
     );
   }

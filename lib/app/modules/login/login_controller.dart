@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 
 import '../../controllers/user_controller.dart';
 import '../../entities/user.dart';
+import '../common/title_bar_state.dart';
 
 class LoginController extends BaseController {
 
@@ -28,18 +29,32 @@ class LoginController extends BaseController {
   @override
   void onInit() {
     super.onInit();
+    print("ProductController onInit");
   }
 
   @override
   void onReady() {
     super.onReady();
-    focusUsername.requestFocus();
-    usernameController.text = "test@gmail.com";
-    passwordController.text = "12345678";
+
+    configureTitleBar(TitleBarState.titleOnly(title: "Login"));
+
+    // Focus only when controller is first created
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      focusUsername.requestFocus();
+      usernameController.text = "test@gmail.com";
+      passwordController.text = "12345678";
+    });
   }
+
+
 
   @override
   void onClose() {
+    print("ProductController onClose");
+    focusUsername.dispose();
+    focusPassword.dispose();
+    usernameController.dispose();
+    passwordController.dispose();
     super.onClose();
   }
 
