@@ -11,6 +11,8 @@ import '../modules/setting/setting_binding.dart';
 import '../modules/setting/setting_view.dart';
 import '../modules/user_register/user_register_binding.dart';
 import '../modules/user_register/user_register_view.dart';
+import '../modules/user_verify/user_verify_binding.dart';
+import '../modules/user_verify/user_verify_view.dart';
 
 part 'app_routes.dart';
 
@@ -45,6 +47,11 @@ class AppPages {
       name: _Paths.USER_REGISTER,
       page: () => const UserRegisterView(),
       binding: UserRegisterBinding(),
+    ),
+    GetPage(
+      name: _Paths.USER_VERIFY,
+      page: () => const UserVerifyView(),
+      binding: UserVerifyBinding(),
     ),
   ];
 }

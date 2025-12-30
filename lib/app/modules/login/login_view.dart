@@ -44,6 +44,8 @@ class LoginView extends BaseView<LoginController> {
                                       controller: controller.usernameController,
                                       focusNode: controller.focusUsername,
                                       autofocus: false,
+                                      textInputAction: TextInputAction.next,
+                                      onSubmitted: (str) => controller.focusPassword.requestFocus(),
                                       decoration: const InputDecoration(
                                         labelText: "Username",
                                         border: OutlineInputBorder(),
@@ -56,6 +58,8 @@ class LoginView extends BaseView<LoginController> {
                                           obscureText: controller.obscurePassword.value,
                                           focusNode: controller.focusPassword,
                                           autofocus: false,
+                                          textInputAction: TextInputAction.done,
+                                          onSubmitted: (str) => controller.onTapLogin(context),
                                           decoration: InputDecoration(
                                             labelText: "Password",
                                             border: const OutlineInputBorder(),
@@ -109,11 +113,7 @@ class LoginView extends BaseView<LoginController> {
                                           ),
 
                                           InkWell(
-                                            onTap: () {
-                                              controller.focusUsername.unfocus();
-                                              controller.focusPassword.unfocus();
-                                              Get.toNamed(Routes.USER_REGISTER);
-                                            },
+                                            onTap: () => controller.onTapRegister(),
                                             // make the ripple animation radius
                                             borderRadius: BorderRadius.circular(8),
                                             child:  Padding(
@@ -136,10 +136,7 @@ class LoginView extends BaseView<LoginController> {
               Padding(
                 padding: const EdgeInsets.only(left: 8, right: 8, top: 0, bottom: 8),
                 child: ElevatedButton(
-                  onPressed: () async {
-                    FocusScope.of(context).unfocus();
-                    controller.onTapLogin(context);
-                  },
+                  onPressed: () => controller.onTapLogin(context),
                   style: const ButtonStyle(
                     foregroundColor: WidgetStatePropertyAll(Colors.white),
                     backgroundColor: WidgetStatePropertyAll(Colors.blue),

@@ -24,11 +24,6 @@ abstract class BaseController extends GetxController {
     Get.find<TitleBarController>().configure(_titleBarState);
   }
 
-  @override
-  void onInit() {
-    super.onInit();
-  }
-
   static const SystemUiOverlayStyle darkIcons = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark, // Android

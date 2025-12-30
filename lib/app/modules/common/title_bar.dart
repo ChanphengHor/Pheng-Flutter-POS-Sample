@@ -20,7 +20,7 @@ class TitleBar extends StatelessWidget {
 
   const TitleBar({
     super.key,
-    required this.title,
+    this.title = '',
     this.leading,
     this.actions,
     this.backgroundColor = AppColors.primary,

@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pos_sample/app/modules/base/base_view.dart';
 import 'package:flutter_pos_sample/app/modules/common/title_bar.dart';
 
 import 'package:get/get.dart';
 
 import 'user_register_controller.dart';
 
-class UserRegisterView extends GetView<UserRegisterController> {
+class UserRegisterView extends BaseView<UserRegisterController> {
   const UserRegisterView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget buildPage(BuildContext context) {
     return Scaffold(
       body: Column(
         children: [
@@ -36,12 +37,15 @@ class UserRegisterView extends GetView<UserRegisterController> {
                               children: [
                                 TextField(
                                     controller: controller.emailController,
+                                    focusNode: controller.focusEmail,
+                                    textInputAction: TextInputAction.next,
                                     decoration: InputDecoration(
                                       labelText: "Email",
                                       border: const OutlineInputBorder(),
-                                    )
-                                ),
+                                    ),
 
+                                    onSubmitted: (str) => controller.focusPassword.requestFocus()
+                                ),
 
                                 SizedBox(height: 20),
 
@@ -49,7 +53,10 @@ class UserRegisterView extends GetView<UserRegisterController> {
                                   return TextField(
                                       controller: controller.passwordController,
                                       obscureText: controller.obscurePassword.value,
+                                      focusNode: controller.focusPassword,
+                                      textInputAction: TextInputAction.next,
                                       autofocus: false,
+                                      onSubmitted: (str) => controller.focusConfirmPassword.requestFocus(),
                                       decoration: InputDecoration(
                                         labelText: "Password",
                                         border: const OutlineInputBorder(),
@@ -61,6 +68,7 @@ class UserRegisterView extends GetView<UserRegisterController> {
                                           ),
                                           onPressed: () => controller.obscurePassword.toggle(),
                                         ),
+
                                       )
                                   );
                                 }),
@@ -71,7 +79,10 @@ class UserRegisterView extends GetView<UserRegisterController> {
                                   return TextField(
                                       controller: controller.confirmPasswordController,
                                       obscureText: controller.obscureConfirmPassword.value,
+                                      focusNode: controller.focusConfirmPassword,
+                                      textInputAction: TextInputAction.done,
                                       autofocus: false,
+                                      onSubmitted: (str) => controller.onTapRegister(context),
                                       decoration: InputDecoration(
                                         labelText: "Confirm Password",
                                         border: const OutlineInputBorder(),
@@ -99,9 +110,7 @@ class UserRegisterView extends GetView<UserRegisterController> {
           Padding(
             padding: const EdgeInsets.only(left: 8, right: 8, top: 0, bottom: 8),
             child: ElevatedButton(
-              onPressed: () async {
-                FocusScope.of(context).unfocus();
-              },
+              onPressed: () => controller.onTapRegister(context),
               style: const ButtonStyle(
                 foregroundColor: WidgetStatePropertyAll(Colors.white),
                 backgroundColor: WidgetStatePropertyAll(Colors.blue),

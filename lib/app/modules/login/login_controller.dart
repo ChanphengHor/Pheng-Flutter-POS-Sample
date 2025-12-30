@@ -1,4 +1,6 @@
 
+import 'dart:math';
+
 import 'package:firebase_auth/firebase_auth.dart' hide User;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +10,7 @@ import 'package:flutter_pos_sample/extension/extension.dart';
 import 'package:flutter_pos_sample/util/get_dialog.dart';
 import 'package:get/get.dart';
 
+import '../../const/app_const.dart';
 import '../../controllers/user_controller.dart';
 import '../../entities/user.dart';
 import '../common/title_bar_state.dart';
@@ -41,16 +44,13 @@ class LoginController extends BaseController {
     // Focus only when controller is first created
     WidgetsBinding.instance.addPostFrameCallback((_) {
       focusUsername.requestFocus();
-      usernameController.text = "test@gmail.com";
-      passwordController.text = "12345678";
+      usernameController.text = "chanpheng123@gmail.com";
+      passwordController.text = "123456";
     });
   }
 
-
-
   @override
   void onClose() {
-    print("ProductController onClose");
     focusUsername.dispose();
     focusPassword.dispose();
     usernameController.dispose();
@@ -126,6 +126,18 @@ class LoginController extends BaseController {
       );
     } finally {
       hideLoading();
+    }
+  }
+
+  Future<void> onTapRegister() async {
+    focusUsername.unfocus();
+    focusPassword.unfocus();
+    final result = await Get.toNamed(Routes.USER_REGISTER);
+    if (result != null) {
+      final email = result.email;
+      usernameController.text = email;
+      passwordController.text = "";
+      focusPassword.requestFocus();
     }
   }
 }
