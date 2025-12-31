@@ -1,6 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_pos_sample/app/controllers/theme_controller.dart';
+import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
 import 'package:get/get.dart';
 
 import 'app/controllers/titlebar_controller.dart';
@@ -14,14 +16,6 @@ Future<void> main() async {
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
-  );
-
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent, // optional
-      statusBarIconBrightness: Brightness.light, // ANDROID (white icons)
-      statusBarBrightness: Brightness.dark, // IOS (white icons)
-    ),
   );
 
   runApp(const MyApp());
@@ -39,37 +33,38 @@ class MyApp extends StatelessWidget {
       initialRoute: AppPages.INITIAL,
       initialBinding: AppPages.INITIAL_BINDING,
       getPages: AppPages.routes,
-      defaultTransition: Transition.cupertino, // Smooth transition
+      defaultTransition: Transition.cupertino,
       transitionDuration: Duration(milliseconds: 300),
       builder: (context, child) {
         final titleBarController = Get.find<TitleBarController>();
+        final themeController = Get.find<ThemeController>();
 
-        return Scaffold(
-          body: Column(
-            children: [
-              // Single persistent TitleBar
-              Obx(() {
-                  // Hide TitleBar if showTitleBar is false
-                if (!titleBarController.isShowTitleBar.value) {
-                  return SizedBox.shrink(); // Returns empty widget
-                }
+        return Obx(() =>
+            AnnotatedRegion<SystemUiOverlayStyle>(
+              value: themeController.systemUiStyle.value,
+              child: Scaffold(
+                body: Column(
+                  children: [
 
-                return TitleBar(
-                  title: titleBarController.title.value, // Static title
-                  showBackButton: titleBarController.showBackButton.value,
-                  showXButton: titleBarController.showXButton.value,
-                  centerTitle: titleBarController.centerTitle.value,
-                  onBackPressed: titleBarController.onBackPressed.value,
-                  actions: titleBarController.actions.value,
-                );
-              }),
+                    // Hide TitleBar if showTitleBar is true
+                    if (titleBarController.isShowTitleBar.value)
+                      TitleBar(
+                        title: titleBarController.title.value, // Static title
+                        showBackButton: titleBarController.showBackButton.value,
+                        showXButton: titleBarController.showXButton.value,
+                        centerTitle: titleBarController.centerTitle.value,
+                        onBackPressed: titleBarController.onBackPressed.value,
+                        titleOptions: titleBarController.titleOptions.value,
+                      ),
 
-              // All pages render below the TitleBar
-              Expanded(
-                child: child ?? SizedBox(),
+                    // All pages render below the TitleBar
+                    Expanded(
+                      child: child ?? SizedBox(),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
+            )
         );
       }
     );

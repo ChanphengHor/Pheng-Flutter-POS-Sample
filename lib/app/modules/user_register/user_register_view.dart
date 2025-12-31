@@ -18,9 +18,9 @@ class UserRegisterView extends BaseView<UserRegisterController> {
             child: SingleChildScrollView(
               child: Container(
                   alignment: Alignment.topCenter,
-                  padding: const EdgeInsets.all(6),
                   child: Column(
                       children: [
+
                         const SizedBox(height: 84),
                         const Text(
                           'Register',

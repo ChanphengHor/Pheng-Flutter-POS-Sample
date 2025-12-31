@@ -9,6 +9,7 @@ abstract class Routes {
   static const SETTING = _Paths.SETTING;
   static const USER_REGISTER = _Paths.USER_REGISTER;
   static const USER_VERIFY = _Paths.USER_VERIFY;
+  static const SIDE_MENU = _Paths.SIDE_MENU;
 }
 
 abstract class _Paths {
@@ -19,4 +20,5 @@ abstract class _Paths {
   static const SETTING = '/setting';
   static const USER_REGISTER = '/user-register';
   static const USER_VERIFY = '/user-verify';
+  static const SIDE_MENU = '/side-menu';
 }

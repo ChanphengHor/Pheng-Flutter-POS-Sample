@@ -1,4 +1,5 @@
 import 'package:flutter_pos_sample/app/controllers/setting_controller.dart';
+import 'package:flutter_pos_sample/app/controllers/theme_controller.dart';
 import 'package:flutter_pos_sample/app/controllers/titlebar_controller.dart';
 import 'package:get/get.dart';
 
@@ -11,6 +12,7 @@ class MainBinding extends Bindings {
     Get.put<UserController>(UserController(), permanent: true);
     Get.put<SettingController>(SettingController(), permanent: true);
     Get.put<TitleBarController>(TitleBarController(), permanent: true);
+    Get.put<ThemeController>(ThemeController(), permanent: true);
   }
 
 }

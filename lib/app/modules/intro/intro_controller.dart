@@ -12,7 +12,6 @@ class IntroController extends BaseController {
   @override
   void onReady() {
     super.onReady();
-
     Future.delayed(const Duration(seconds: 3), () {
       Get.offNamed(Routes.LOGIN);
     });

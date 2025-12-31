@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_pos_sample/app/modules/common/title_bar.dart';
 
 class TitleBarState {
   final String title;
@@ -7,7 +8,7 @@ class TitleBarState {
   final bool showXButton;
   final bool centerTitle;
   final VoidCallback? onBackPressed;
-  final List<Widget> actions;
+  final TitleOptions? titleOptions;
 
   const TitleBarState({
     this.title = '',
@@ -16,7 +17,7 @@ class TitleBarState {
     this.showXButton = false,
     this.centerTitle = true,
     this.onBackPressed,
-    this.actions = const [],
+    this.titleOptions,
   });
 
   /// No title bar at all (Login, Splash, Onboarding)
@@ -27,37 +28,37 @@ class TitleBarState {
         showXButton = false,
         centerTitle = true,
         onBackPressed = null,
-        actions = const [];
+        titleOptions = null;
 
   /// Standard page with back button
   const TitleBarState.page({
     required this.title,
     this.centerTitle = true,
-    this.actions = const [],
     this.onBackPressed,
   })  : isShowTitleBar = true,
         showBackButton = true,
-        showXButton = false;
+        showXButton = false,
+        titleOptions = null;
 
   /// Modal / dialog-like screen with close (X)
   const TitleBarState.modal({
     required this.title,
     this.centerTitle = true,
-    this.actions = const [],
     this.onBackPressed,
   })  : isShowTitleBar = true,
         showBackButton = false,
-        showXButton = true;
+        showXButton = true,
+        titleOptions = null;
 
   /// Modal / dialog-like screen with close (X)
   const TitleBarState.back({
     required this.title,
     this.centerTitle = true,
-    this.actions = const [],
     this.onBackPressed,
   })  : isShowTitleBar = true,
         showBackButton = true,
-        showXButton = false;
+        showXButton = false,
+        titleOptions = null;
 
 
   /// Modal / dialog-like screen with close (X)
@@ -66,7 +67,17 @@ class TitleBarState {
     this.centerTitle = true,
   })  : isShowTitleBar = true,
         showBackButton = false,
-        actions = const [],
+        onBackPressed = null,
+        showXButton = false,
+        titleOptions = null;
+
+  /// Options
+  const TitleBarState.titleWithOptions({
+    required this.title,
+    this.titleOptions,
+  })  : isShowTitleBar = true,
+        centerTitle = true,
+        showBackButton = false,
         onBackPressed = null,
         showXButton = false;
 

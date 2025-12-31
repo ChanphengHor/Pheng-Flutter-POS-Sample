@@ -11,16 +11,6 @@ class IntroView extends BaseView<IntroController> {
   Widget buildPage(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: const Text('IntroView'),
-        centerTitle: true,
-        backgroundColor: Colors.black,
-        systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light, // Android
-          statusBarBrightness: Brightness.dark, // iOS
-        ),
-      ),
       body: const Center(
         child: Text(
           'Intro',

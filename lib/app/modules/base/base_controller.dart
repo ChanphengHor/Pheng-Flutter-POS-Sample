@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_pos_sample/app/controllers/theme_controller.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/titlebar_controller.dart';
@@ -10,7 +11,22 @@ abstract class BaseController extends GetxController {
     isShowTitleBar: false
   );
 
-  TitleBarState get titleBarState => _titleBarState;
+  SystemUiOverlayStyle _style = const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+  );
+
+  void setStatusBarTheme(SystemUiOverlayStyle style) {
+    _style = style;
+    applyStatusBarTheme();
+  }
+
+  void applyStatusBarTheme() {
+    if (!Get.isRegistered<ThemeController>()) return;
+    Get.find<ThemeController>().setStatusBar(_style);
+  }
+
 
   /// Set / update title bar state
   void configureTitleBar(TitleBarState state) {
@@ -24,32 +40,16 @@ abstract class BaseController extends GetxController {
     Get.find<TitleBarController>().configure(_titleBarState);
   }
 
-  static const SystemUiOverlayStyle darkIcons = SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark, // Android
-    statusBarBrightness: Brightness.light,     // iOS
-  );
-
-  static const SystemUiOverlayStyle lightIcons = SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light, // Android
-    statusBarBrightness: Brightness.dark,       // iOS
-  );
-
   final isLoading = false.obs;
 
   void showLoading() => isLoading.value = true;
   void hideLoading() => isLoading.value = false;
 
-  void setStatusBar(SystemUiOverlayStyle style) {
-    SystemChrome.setSystemUIOverlayStyle(style);
-  }
-
   @override
   void onReady() {
     super.onReady();
-    setStatusBar(lightIcons);
     applyTitleBar();
+    applyStatusBarTheme();
   }
 
   void showError(String message) {

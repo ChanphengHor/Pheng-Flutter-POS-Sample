@@ -9,6 +9,8 @@ import '../modules/login/login_binding.dart';
 import '../modules/login/login_view.dart';
 import '../modules/setting/setting_binding.dart';
 import '../modules/setting/setting_view.dart';
+import '../modules/side_menu/side_menu_binding.dart';
+import '../modules/side_menu/side_menu_view.dart';
 import '../modules/user_register/user_register_binding.dart';
 import '../modules/user_register/user_register_view.dart';
 import '../modules/user_verify/user_verify_binding.dart';
@@ -52,6 +54,12 @@ class AppPages {
       name: _Paths.USER_VERIFY,
       page: () => const UserVerifyView(),
       binding: UserVerifyBinding(),
+    ),
+    GetPage(
+      name: _Paths.SIDE_MENU,
+      page: () => const SideMenuView(),
+      binding: SideMenuBinding(),
+      transition: Transition.noTransition
     ),
   ];
 }
