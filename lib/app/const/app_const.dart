@@ -1,3 +1,5 @@
 abstract class AppConst {
-  static const String keyEmail = "KEY_EMAIL";
+  static const String keyUUID = "keyUUID";
+  static const String keyAutoLogin = "keyAutoLogin";
+  static const String keyEmail = "keyEmail";
 }

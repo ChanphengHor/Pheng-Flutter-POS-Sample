@@ -19,12 +19,12 @@ abstract class BaseView<T extends BaseController> extends GetView<T> {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => CommonView(
-      loading: controller.isLoading.value,
-      child: RouteResume(
-          onResume: onResume,
-          child: buildPage(context)
-      ),
-    ));
+    return RouteResume(
+      onResume: onResume,
+      child: Obx(() => CommonView(
+        loading: controller.isLoading.value,
+        child: buildPage(context),
+      )),
+    );
   }
 }

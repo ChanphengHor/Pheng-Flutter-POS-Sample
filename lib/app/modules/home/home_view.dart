@@ -1,13 +1,10 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_view.dart';
 import 'package:flutter_pos_sample/app/modules/side_menu/side_menu_view.dart';
 import 'package:flutter_pos_sample/app/theme/app_colors.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 
-import '../../controllers/theme_controller.dart';
+import '../../controllers/user_controller.dart';
 import '../common/title_bar.dart';
 import '../side_menu/side_menu_controller.dart';
 import 'home_controller.dart';
@@ -17,6 +14,7 @@ class HomeView extends BaseView<HomeController> {
 
   @override
   Widget buildPage(BuildContext context) {
+    var auth = Get.find<UserController>();
     return Scaffold(
       key: controller.scaffoldKey,
       backgroundColor: AppColors.backgroundColor,
@@ -32,7 +30,7 @@ class HomeView extends BaseView<HomeController> {
           removeRight: true,
           removeBottom: true,
           child: ColoredBox(
-            color: AppColors.backgroundColor, // Drawer Status bar color
+            color: AppColors.primary, // Drawer Status bar color
             child: Column(
               children: [
                 SizedBox(height: MediaQueryData.fromView(View.of(context)).padding.top),
@@ -54,9 +52,9 @@ class HomeView extends BaseView<HomeController> {
         ),
       ),
       onDrawerChanged: (isOpened) => {
-        controller.setStatusBarTheme(
-            (isOpened) ? ThemeController.statusBarDarkIcons : ThemeController.statusBarLightIcons
-        )
+        //controller.setStatusBarTheme(
+        //    (isOpened) ? ThemeController.statusBarDarkIcons : ThemeController.statusBarLightIcons
+        //)
       },
       body: Container(
         color: AppColors.backgroundColor,
@@ -64,7 +62,7 @@ class HomeView extends BaseView<HomeController> {
           children: [
 
             TitleBar(
-              title: "Meow POS",
+              title: auth.user.value?.email ??"",
               showBackButton: false,
               showXButton: false,
               titleOptions: TitleOptions.left(

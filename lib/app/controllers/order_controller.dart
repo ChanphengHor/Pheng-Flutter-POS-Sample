@@ -18,7 +18,7 @@ class OrderController extends GetxController {
     }
 
     final order = Order(
-      userId: userController.user!.id,
+      userId: userController.userInfo!.id,
       items: cartController.cartItems,
       language: settingsController.language.value,
     );

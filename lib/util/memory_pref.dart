@@ -5,16 +5,16 @@
 /// - Singleton pattern (same as Android version)
 ///
 /// Equivalent to Android MemoryPreferenceDelegator
-class MemoryPreferenceDelegator {
+class MemoryPref {
   /// Private constructor
-  MemoryPreferenceDelegator._internal();
+  MemoryPref._internal();
 
   /// Single instance
-  static final MemoryPreferenceDelegator _instance =
-      MemoryPreferenceDelegator._internal();
+  static final MemoryPref _instance =
+      MemoryPref._internal();
 
   /// Getter for instance
-  static MemoryPreferenceDelegator get instance => _instance;
+  static MemoryPref get instance => _instance;
 
   /// In-memory storage
   final Map<String, dynamic> _memoryPrefMap = {};

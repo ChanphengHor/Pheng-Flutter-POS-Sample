@@ -1,19 +1,167 @@
-import 'package:get/get_rx/src/rx_types/rx_types.dart';
-import 'package:get/get_state_manager/src/simple/get_controllers.dart';
+import 'dart:async';
+import 'dart:ui';
 
-import '../entities/user.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide UserInfo;
+import 'package:flutter_pos_sample/app/const/app_const.dart';
+import 'package:flutter_pos_sample/util/shared_pref.dart';
+import 'package:get/get.dart';
+
+import '../../extension/extension.dart';
+import '../../util/dev_log.dart';
+import '../../util/utils.dart';
+import '../entities/user_info.dart';
 
 class UserController extends GetxController {
-  final Rx<User> _user = Rx<User>(User());
+  final Rxn<User> user = Rxn<User>();
+  StreamSubscription<User?>? _sub;
+  final Rx<UserInfo> _userInfo = Rx<UserInfo>(UserInfo());
 
-  User get user => _user.value;
-  bool get isLoggedIn => _user.value.id.isNotEmpty;
+  UserInfo get userInfo => _userInfo.value;
+  bool get isLoggedIn => _userInfo.value.id.isNotEmpty;
 
-  void setUser(User user) {
-    _user.value = user;
+  void setUserInfo(UserInfo user) {
+    _userInfo.value = user;
   }
 
   void logout() {
-    _user.value = User();
+    _userInfo.value = UserInfo();
   }
+
+  @override
+  void onInit() {
+    super.onInit();
+    DevLog.e("UserController onInit");
+    //user.bindStream(FirebaseAuth.instance.authStateChanges());
+    _sub = FirebaseAuth.instance.authStateChanges().listen((u) {
+      DevLog.e("authStateChanges emit: ${u?.uid}");
+      user.value = u;
+    },
+      onError: (e) {
+        DevLog.e("authStateChanges error: $e");
+      }
+    );
+  }
+
+  @override
+  void onClose() {
+    _sub?.cancel();
+    super.onClose();
+  }
+
+  /// Login with email and password
+  Future<void> onLoginByEmailPassword(
+      String email,
+      String password,
+      bool isAutoLogin, {
+        void Function(bool)? onLoading,
+        VoidCallback? onEmailEmpty,
+        VoidCallback? onPasswordEmpty,
+        required void Function(UserInfo user)? onLoginSuccess,
+        void Function(UserInfo user)? onOfflineLoginSuccess,
+        void Function(String message)? onLoginError,
+      }) async {
+    final e = email.trim();
+    final p = password;
+
+    if (e.isEmpty) {
+      onEmailEmpty?.call();
+      return;
+    }
+    if (p.isEmpty) {
+      onPasswordEmpty?.call();
+      return;
+    }
+
+    onLoading?.call(true);
+
+    try {
+      final hasNet = await Utils.hasInternet();
+
+      // ---- OFFLINE: only allow if Firebase already has a session ----
+      if (!hasNet) {
+        if (!isAutoLogin) {
+          onLoginError?.call('No internet. Auto-login is off.');
+          return;
+        }
+
+        final u = FirebaseAuth.instance.currentUser;
+        if (u == null) {
+          onLoginError?.call('No internet connection. First login requires internet.');
+          return;
+        }
+
+        final user = UserInfo(
+          id: u.uid.toSafeString(),
+          email: (u.email ?? e).toSafeString(),
+          name: u.displayName.toSafeString(),
+        );
+
+        final savedEmail = await SharedPref.getString(AppConst.keyEmail);
+
+        if (savedEmail != e) {
+          onLoginError?.call('Email mismatch. Please login again.');
+          return;
+        }
+
+        setUserInfo(user);
+        onOfflineLoginSuccess?.call(user);
+        return;
+      }
+
+      // ---- ONLINE: real sign-in ----
+      final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: e,
+        password: p,
+      );
+
+      final u = cred.user;
+      if (u == null) {
+        onLoginError?.call('Login failed. Please try again.');
+        return;
+      }
+
+      final user = UserInfo(
+        id: u.uid.toSafeString(),
+        email: (u.email ?? e).toSafeString(),
+        name: u.displayName.toSafeString(),
+      );
+
+      setUserInfo(user);
+
+      // Save only safe info
+      await SharedPref.setString(AppConst.keyEmail, e);
+      await SharedPref.setString(AppConst.keyUUID, user.id);
+      await SharedPref.setBool(AppConst.keyAutoLogin, isAutoLogin);
+
+      onLoginSuccess?.call(user);
+    } on FirebaseAuthException catch (ex) {
+      ex.printError();
+      onLoginError?.call(_friendlyAuthError(ex));
+    } catch (_) {
+      onLoginError?.call('Login failed. Please try again.');
+    } finally {
+      onLoading?.call(false);
+    }
+  }
+
+
+  String _friendlyAuthError(FirebaseAuthException ex) {
+    switch (ex.code) {
+      case 'invalid-email':
+        return 'Invalid email format.';
+      case 'user-not-found':
+        return 'No account found for that email.';
+      case 'wrong-password':
+        return 'Wrong password.';
+      case 'user-disabled':
+        return 'This account is disabled.';
+      case 'network-request-failed':
+        return 'No internet connection. First login requires internet.';
+      case 'too-many-requests':
+        return 'Too many attempts. Try again later.';
+      default:
+        return ex.message ?? 'Login failed.';
+    }
+  }
+
 }
