@@ -3,32 +3,35 @@ import 'dart:ui';
 
 import 'package:firebase_auth/firebase_auth.dart' hide UserInfo;
 import 'package:flutter_pos_sample/app/const/app_const.dart';
+import 'package:flutter_pos_sample/app/repo/user_repo.dart';
 import 'package:flutter_pos_sample/util/shared_pref.dart';
 import 'package:get/get.dart';
 
 import '../../extension/extension.dart';
 import '../../util/dev_log.dart';
 import '../../util/utils.dart';
-import '../entities/user_info.dart';
+import '../entities/user_model.dart';
 
 class UserController extends GetxController {
   final Rxn<User> user = Rxn<User>();
   StreamSubscription<User?>? _sub;
-  final Rx<UserInfo> _userInfo = Rx<UserInfo>(UserInfo());
+  final Rx<UserModel> _userInfo = Rx<UserModel>(UserModel());
 
-  UserInfo get userInfo => _userInfo.value;
-  bool get isLoggedIn => _userInfo.value.id.isNotEmpty;
+  UserModel get userInfo => _userInfo.value;
+  bool get isLoggedIn => _userInfo.value.uid.isNotEmpty;
 
-  void setUserInfo(UserInfo user) {
+  final UserRepo _userRepository = UserRepo();
+
+  void setUserInfo(UserModel user) {
     _userInfo.value = user;
   }
 
   void logout() {
-    _userInfo.value = UserInfo();
+    _userInfo.value = UserModel();
   }
 
   @override
-  void onInit() {
+  Future<void> onInit() async {
     super.onInit();
     DevLog.e("UserController onInit");
     //user.bindStream(FirebaseAuth.instance.authStateChanges());
@@ -56,8 +59,8 @@ class UserController extends GetxController {
         void Function(bool)? onLoading,
         VoidCallback? onEmailEmpty,
         VoidCallback? onPasswordEmpty,
-        required void Function(UserInfo user)? onLoginSuccess,
-        void Function(UserInfo user)? onOfflineLoginSuccess,
+        required void Function(UserModel user)? onLoginSuccess,
+        void Function(UserModel user)? onOfflineLoginSuccess,
         void Function(String message)? onLoginError,
       }) async {
     final e = email.trim();
@@ -90,10 +93,9 @@ class UserController extends GetxController {
           return;
         }
 
-        final user = UserInfo(
-          id: u.uid.toSafeString(),
+        final user = UserModel(
+          uid : u.uid.toSafeString(),
           email: (u.email ?? e).toSafeString(),
-          name: u.displayName.toSafeString(),
         );
 
         final savedEmail = await SharedPref.getString(AppConst.keyEmail);
@@ -120,17 +122,17 @@ class UserController extends GetxController {
         return;
       }
 
-      final user = UserInfo(
-        id: u.uid.toSafeString(),
+      final user = UserModel(
+        uid : u.uid.toSafeString(),
         email: (u.email ?? e).toSafeString(),
-        name: u.displayName.toSafeString(),
       );
+
 
       setUserInfo(user);
 
       // Save only safe info
       await SharedPref.setString(AppConst.keyEmail, e);
-      await SharedPref.setString(AppConst.keyUUID, user.id);
+      await SharedPref.setString(AppConst.keyUUID, user.uid);
       await SharedPref.setBool(AppConst.keyAutoLogin, isAutoLogin);
 
       onLoginSuccess?.call(user);

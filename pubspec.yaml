@@ -33,6 +33,7 @@ dependencies:
   get: ^4.6.6
   firebase_core: ^3.0.0
   firebase_auth: ^5.0.0
+  cloud_firestore: ^5.6.12
   sqflite:
   cached_network_image: ^3.3.1
   connectivity_plus: ^6.1.5

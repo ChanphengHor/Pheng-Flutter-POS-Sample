@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'app/controllers/titlebar_controller.dart';
 import 'app/modules/base/route_observer.dart';
 import 'app/modules/common/title_bar.dart';
+import 'app/network/firestore_service.dart';
 import 'app/routes/app_pages.dart';
 import 'firebase_options.dart';
 
@@ -17,6 +18,31 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+
+  // rules_version = '2';
+  // service cloud.firestore {
+  //   match /databases/{database}/documents {
+  //
+  //     match /apps/pos_system/users/{uid} {
+  //       allow read, write: if request.auth != null
+  // && request.auth.uid == uid;
+  // }
+  //
+  // match /apps/pos_system/stores/{storeId} {
+  // allow read: if isStoreMember(storeId);
+  // allow write: if isStoreOwner(storeId);
+  // }
+  //
+  // match /apps/pos_system/stores/{storeId}/members/{uid} {
+  // allow read: if request.auth.uid == uid;
+  // allow write: if isStoreOwner(storeId);
+  // }
+  // }
+  // }
+
+  // Initialize Firestore Service
+  await Get.putAsync(() => FirestoreService().init());
 
   runApp(const MyApp());
 }

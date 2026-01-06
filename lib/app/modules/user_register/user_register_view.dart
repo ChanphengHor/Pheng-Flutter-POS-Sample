@@ -36,14 +36,73 @@ class UserRegisterView extends BaseView<UserRegisterController> {
                           child: Column(
                               children: [
                                 TextField(
-                                    controller: controller.emailController,
-                                    focusNode: controller.focusEmail,
+                                  controller: controller.userNameController.controller,
+                                  focusNode: controller.userNameController.focusNode,
+                                  textInputAction: TextInputAction.next,
+                                  decoration: InputDecoration(
+                                    labelText: 'Username',
+                                    border: const OutlineInputBorder(),
+                                    suffixIcon: Obx(() {
+                                      if (controller.userNameController.isChecking.value) {
+                                        return const Padding(
+                                          padding: EdgeInsets.all(14),
+                                          child: SizedBox(
+                                            width: 14,
+                                            height: 14,
+                                            child: CircularProgressIndicator(strokeWidth: 2),
+                                          ),
+                                        );
+                                      }
+
+                                      if (controller.userNameController.isValid.value) {
+                                        return const Icon(Icons.check, color: Colors.green);
+                                      }
+
+                                      return const SizedBox.shrink();
+                                    }),
+
+                                    errorText: controller.userNameController.errorMessage.value.isEmpty
+                                        ? null
+                                        : controller.userNameController.errorMessage.value,
+
+                                  ),
+                                  onSubmitted: (str) => controller.emailController.focusNode.requestFocus(),
+                                ),
+
+                                SizedBox(height: 20),
+
+                                TextField(
+                                    controller: controller.emailController.controller,
+                                    focusNode: controller.emailController.focusNode,
+                                    keyboardType: TextInputType.emailAddress,
                                     textInputAction: TextInputAction.next,
                                     decoration: InputDecoration(
-                                      labelText: "Email",
+                                      labelText: 'Email',
                                       border: const OutlineInputBorder(),
-                                    ),
+                                      suffixIcon: Obx(() {
+                                        if (controller.emailController.isChecking.value) {
+                                          return const Padding(
+                                            padding: EdgeInsets.all(14),
+                                            child: SizedBox(
+                                              width: 14,
+                                              height: 14,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            ),
+                                          );
+                                        }
 
+                                        if (controller.emailController.isValid.value) {
+                                          return const Icon(Icons.check, color: Colors.green);
+                                        }
+
+                                        return const SizedBox.shrink();
+                                      }),
+
+                                      errorText: controller.emailController.errorMessage.value.isEmpty
+                                          ? null
+                                          : controller.emailController.errorMessage.value,
+
+                                    ),
                                     onSubmitted: (str) => controller.focusPassword.requestFocus()
                                 ),
 

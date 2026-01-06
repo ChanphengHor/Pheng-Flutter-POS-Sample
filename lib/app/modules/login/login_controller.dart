@@ -7,7 +7,7 @@ import 'package:flutter_pos_sample/util/get_dialog.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/user_controller.dart';
-import '../../entities/user_info.dart';
+import '../../entities/user_model.dart';
 import '../common/title_bar_state.dart';
 
 class LoginController extends BaseController {
@@ -80,10 +80,10 @@ class LoginController extends BaseController {
           hideLoading();
         }
       },
-      onLoginSuccess: (UserInfo user) {
+      onLoginSuccess: (UserModel user) {
         Get.offAllNamed(Routes.HOME);
       },
-      onOfflineLoginSuccess: (UserInfo user) {
+      onOfflineLoginSuccess: (UserModel user) {
         Get.offAllNamed(Routes.HOME);
       },
       onLoginError: (String message) {
