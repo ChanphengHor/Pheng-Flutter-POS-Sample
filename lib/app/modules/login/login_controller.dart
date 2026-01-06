@@ -36,8 +36,6 @@ class LoginController extends BaseController {
     // Focus only when controller is first created
     WidgetsBinding.instance.addPostFrameCallback((_) {
       focusUsername.requestFocus();
-      usernameController.text = "chanpheng123@gmail.com";
-      passwordController.text = "123456";
     });
   }
 

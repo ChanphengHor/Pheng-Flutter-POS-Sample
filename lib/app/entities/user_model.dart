@@ -89,4 +89,11 @@ class UserModel {
       updatedAt: data[kUpdatedAt] as Timestamp?,
     );
   }
+
+  @override
+  String toString() {
+    return 'UserModel{uid: $uid, username: $username, email: $email, isEnabled: $isEnabled, createdAt: $createdAt, updatedAt: $updatedAt}';
+  }
+
+
 }

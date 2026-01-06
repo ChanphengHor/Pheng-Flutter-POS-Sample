@@ -44,10 +44,11 @@ class LoginView extends BaseView<LoginController> {
                                       controller: controller.usernameController,
                                       focusNode: controller.focusUsername,
                                       autofocus: false,
+                                      keyboardType: TextInputType.emailAddress,
                                       textInputAction: TextInputAction.next,
                                       onSubmitted: (str) => controller.focusPassword.requestFocus(),
                                       decoration: const InputDecoration(
-                                        labelText: "Username",
+                                        labelText: "Email/Username",
                                         border: OutlineInputBorder(),
                                       ),
                                     ),

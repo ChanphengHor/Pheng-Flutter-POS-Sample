@@ -53,7 +53,7 @@ class UserController extends GetxController {
 
   /// Login with email and password
   Future<void> onLoginByEmailPassword(
-      String email,
+      String usernameEmail,
       String password,
       bool isAutoLogin, {
         void Function(bool)? onLoading,
@@ -63,7 +63,7 @@ class UserController extends GetxController {
         void Function(UserModel user)? onOfflineLoginSuccess,
         void Function(String message)? onLoginError,
       }) async {
-    final e = email.trim();
+    final e = usernameEmail.trim();
     final p = password;
 
     if (e.isEmpty) {
@@ -111,31 +111,43 @@ class UserController extends GetxController {
       }
 
       // ---- ONLINE: real sign-in ----
-      final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: e,
-        password: p,
-      );
+      else {
 
-      final u = cred.user;
-      if (u == null) {
-        onLoginError?.call('Login failed. Please try again.');
-        return;
+        final isEmail = GetUtils.isEmail(e);
+        var loginEmail = e;
+
+        if (!isEmail) {
+          final user = await UserRepo().findUserBy(UserModel.kUsername, e);
+          DevLog.eWithTag("User Info", user.toString());
+          loginEmail = user?.email ?? e;
+        }
+
+        final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: loginEmail,
+          password: p,
+        );
+
+        final u = cred.user;
+        if (u == null) {
+          onLoginError?.call('Login failed. Please try again.');
+          return;
+        }
+
+        final user = UserModel(
+          uid : u.uid.toSafeString(),
+          email: (u.email ?? e).toSafeString(),
+        );
+
+        setUserInfo(user);
+
+        // Save only safe info
+        await SharedPref.setString(AppConst.keyEmail, e);
+        await SharedPref.setString(AppConst.keyUUID, user.uid);
+        await SharedPref.setBool(AppConst.keyAutoLogin, isAutoLogin);
+
+        onLoginSuccess?.call(user);
       }
 
-      final user = UserModel(
-        uid : u.uid.toSafeString(),
-        email: (u.email ?? e).toSafeString(),
-      );
-
-
-      setUserInfo(user);
-
-      // Save only safe info
-      await SharedPref.setString(AppConst.keyEmail, e);
-      await SharedPref.setString(AppConst.keyUUID, user.uid);
-      await SharedPref.setBool(AppConst.keyAutoLogin, isAutoLogin);
-
-      onLoginSuccess?.call(user);
     } on FirebaseAuthException catch (ex) {
       ex.printError();
       onLoginError?.call(_friendlyAuthError(ex));
@@ -161,6 +173,8 @@ class UserController extends GetxController {
         return 'No internet connection. First login requires internet.';
       case 'too-many-requests':
         return 'Too many attempts. Try again later.';
+      case 'invalid-credential':
+        return 'Login failed, please check your email and password.';
       default:
         return ex.message ?? 'Login failed.';
     }
