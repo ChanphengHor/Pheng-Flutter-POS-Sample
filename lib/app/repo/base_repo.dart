@@ -14,6 +14,14 @@ abstract class BaseRepo<T> {
   T fromFirestore(DocumentSnapshot doc);
   Map<String, dynamic> toFirestore(T model);
 
+  Map<String, dynamic> convertDocumentSnap(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>?;
+    if (data == null) {
+      throw StateError('Shop doc ${doc.id} has no data');
+    }
+    return data;
+  }
+
   // Create
   Future<String> create(T model) async {
     try {

@@ -7,7 +7,7 @@ import 'package:flutter_pos_sample/util/get_dialog.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/user_controller.dart';
-import '../../entities/user_model.dart';
+import '../../model/user_model.dart';
 import '../common/title_bar_state.dart';
 
 class LoginController extends BaseController {

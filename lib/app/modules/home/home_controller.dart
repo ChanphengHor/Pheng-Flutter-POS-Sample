@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pos_sample/app/model/user_model.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
 import 'package:flutter_pos_sample/app/modules/common/title_bar_state.dart';
+import 'package:flutter_pos_sample/app/repo/user_repo.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_state_manager/src/simple/get_state.dart';
 
 import '../../../util/fullscreen_menu.dart';
+import '../../controllers/user_controller.dart';
 import '../common/title_bar.dart';
 import '../side_menu/side_menu_controller.dart';
 import '../side_menu/side_menu_view.dart';
@@ -28,6 +33,12 @@ class HomeController extends BaseController {
   void onReady() {
     super.onReady();
     // configureTitleBar(TitleBarState.hidden());
+
+    final userController = Get.find<UserController>();
+    UserRepo().update(userController.userInfo.uid, UserModel(
+      uid: userController.userInfo.uid,
+      email: userController.userInfo.email + "_updated",
+    ));
   }
 
   void removeTitle() {

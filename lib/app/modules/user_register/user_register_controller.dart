@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pos_sample/app/controllers/text_field_controller.dart';
-import 'package:flutter_pos_sample/app/entities/user_model.dart';
+import 'package:flutter_pos_sample/app/model/user_model.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
 import 'package:flutter_pos_sample/app/repo/user_repo.dart';
 import 'package:flutter_pos_sample/util/dev_log.dart';

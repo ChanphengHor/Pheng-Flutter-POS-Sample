@@ -2,7 +2,7 @@ import 'package:flutter_pos_sample/app/controllers/setting_controller.dart';
 import 'package:flutter_pos_sample/app/controllers/user_controller.dart';
 import 'package:get/get.dart';
 
-import '../entities/order.dart';
+import '../model/order.dart';
 import 'cart_controller.dart';
 
 class OrderController extends GetxController {

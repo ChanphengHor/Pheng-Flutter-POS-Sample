@@ -10,7 +10,7 @@ import 'package:get/get.dart';
 import '../../extension/extension.dart';
 import '../../util/dev_log.dart';
 import '../../util/utils.dart';
-import '../entities/user_model.dart';
+import '../model/user_model.dart';
 
 class UserController extends GetxController {
   final Rxn<User> user = Rxn<User>();

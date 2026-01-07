@@ -1,4 +1,4 @@
-import 'package:flutter_pos_sample/app/entities/product.dart';
+import 'package:flutter_pos_sample/app/model/product.dart';
 
 class Order {
   final String userId;

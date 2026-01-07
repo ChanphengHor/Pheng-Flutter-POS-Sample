@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:flutter_pos_sample/app/entities/product.dart';
+import 'package:flutter_pos_sample/app/model/product.dart';
 
 class CartController extends GetxController {
   final RxList<Product> cartItems = <Product>[].obs;

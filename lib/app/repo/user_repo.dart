@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_pos_sample/app/network/firestore_collections.dart';
 import 'package:flutter_pos_sample/util/dev_log.dart';
 
-import '../entities/user_model.dart';
+import '../model/user_model.dart';
 import 'base_repo.dart';
 
 class UserRepo extends BaseRepo<UserModel> {
@@ -12,12 +12,15 @@ class UserRepo extends BaseRepo<UserModel> {
 
   @override
   UserModel fromFirestore(DocumentSnapshot doc) {
-    return UserModel.fromFirestore(doc);
+    final data = convertDocumentSnap(doc);
+    // inject docId if you store it in the model
+    data[UserModel.kUid] ??= doc.id;
+    return UserModel.fromJson(data);
   }
 
   @override
   Map<String, dynamic> toFirestore(UserModel model) {
-    return model.toFirestore();
+    return model.toJson();
   }
 
   // Base CRUD methods are inherited from BaseRepo
