@@ -9,6 +9,7 @@ class IntroView extends BaseView<IntroController> {
 
   @override
   Widget buildPage(BuildContext context) {
+    controller;
     return Scaffold(
       backgroundColor: Colors.black,
       body: const Center(

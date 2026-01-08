@@ -3,6 +3,7 @@ import 'package:flutter_pos_sample/app/controllers/theme_controller.dart';
 import 'package:flutter_pos_sample/app/controllers/titlebar_controller.dart';
 import 'package:get/get.dart';
 
+import 'app/controllers/auth_controller.dart';
 import 'app/controllers/user_controller.dart';
 import 'app/repo/user_repo.dart';
 
@@ -10,6 +11,7 @@ class MainBinding extends Bindings {
   @override
   void dependencies() {
     // Register all controllers at once
+    Get.put(AuthController(), permanent: true);
     Get.put<UserController>(UserController(), permanent: true);
     Get.put<SettingController>(SettingController(), permanent: true);
     Get.put<TitleBarController>(TitleBarController(), permanent: true);

@@ -61,6 +61,7 @@ abstract class BaseRepo<T> {
       }
       return null;
     } catch (e) {
+      e.printError();
       DevLog.eWithTag("BaseRepo", 'Failed to get document: $e');
       return null;
     }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pos_sample/app/core/di/controller_locator.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
 import 'package:flutter_pos_sample/util/get_dialog.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -12,8 +13,8 @@ import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 import '../../../util/shared_pref.dart';
-import '../../const/app_const.dart';
 import '../../controllers/user_controller.dart';
+import '../../core/const/app_const.dart';
 import '../../routes/app_pages.dart';
 import '../common/title_bar_state.dart';
 
@@ -72,7 +73,8 @@ class SideMenuController extends BaseController {
               await SharedPref.setBool(AppConst.keyAutoLogin, false);
 
               // Clear local user state if you keep one
-              Get.find<UserController>().user.value = null;
+              ControllerLocator.authController.signOut();
+              ControllerLocator.userController.logout();
 
               // Sign out from Firebase
               await FirebaseAuth.instance.signOut();

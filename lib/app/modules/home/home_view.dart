@@ -5,6 +5,7 @@ import 'package:flutter_pos_sample/app/theme/app_colors.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/user_controller.dart';
+import '../../core/di/controller_locator.dart';
 import '../common/title_bar.dart';
 import '../side_menu/side_menu_controller.dart';
 import 'home_controller.dart';
@@ -62,7 +63,7 @@ class HomeView extends BaseView<HomeController> {
           children: [
 
             TitleBar(
-              title: auth.user.value?.email ??"",
+              title: ControllerLocator.userController.userInfo.username,
               showBackButton: false,
               showXButton: false,
               titleOptions: TitleOptions.left(

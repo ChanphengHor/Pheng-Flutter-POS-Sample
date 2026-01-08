@@ -1,13 +1,13 @@
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pos_sample/app/core/di/controller_locator.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
 import 'package:flutter_pos_sample/app/routes/app_pages.dart';
 import 'package:flutter_pos_sample/util/get_dialog.dart';
 import 'package:get/get.dart';
 
-import '../../controllers/user_controller.dart';
-import '../../model/user_model.dart';
 import '../common/title_bar_state.dart';
 
 class LoginController extends BaseController {
@@ -51,7 +51,7 @@ class LoginController extends BaseController {
   /// Entry point from the UI button
   void onTapLogin(BuildContext context) async {
     FocusScope.of(context).unfocus();
-    Get.find<UserController>().onLoginByEmailPassword(
+    ControllerLocator.authController.onLoginByEmailPassword(
       usernameController.text, passwordController.text, autoLogin.value,
       onEmailEmpty: () {
         alertConfirm(
@@ -78,11 +78,11 @@ class LoginController extends BaseController {
           hideLoading();
         }
       },
-      onLoginSuccess: (UserModel user) {
-        Get.offAllNamed(Routes.HOME);
+      onLoginSuccess: (User? user) {
+        ControllerLocator.authController.onLoginRoute(user);
       },
-      onOfflineLoginSuccess: (UserModel user) {
-        Get.offAllNamed(Routes.HOME);
+      onOfflineLoginSuccess: (User? user) {
+        ControllerLocator.authController.onLoginRoute(user);
       },
       onLoginError: (String message) {
         alertConfirm(
