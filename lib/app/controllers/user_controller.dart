@@ -3,7 +3,6 @@ import 'dart:ui';
 
 import 'package:firebase_auth/firebase_auth.dart' hide UserInfo;
 import 'package:flutter_pos_sample/app/const/app_const.dart';
-import 'package:flutter_pos_sample/app/repo/user_repo.dart';
 import 'package:flutter_pos_sample/util/shared_pref.dart';
 import 'package:get/get.dart';
 
@@ -11,6 +10,7 @@ import '../../extension/extension.dart';
 import '../../util/dev_log.dart';
 import '../../util/utils.dart';
 import '../model/user_model.dart';
+import '../network/repository.dart';
 
 class UserController extends GetxController {
   final Rxn<User> user = Rxn<User>();
@@ -19,8 +19,6 @@ class UserController extends GetxController {
 
   UserModel get userInfo => _userInfo.value;
   bool get isLoggedIn => _userInfo.value.uid.isNotEmpty;
-
-  final UserRepo _userRepository = UserRepo();
 
   void setUserInfo(UserModel user) {
     _userInfo.value = user;
@@ -117,9 +115,14 @@ class UserController extends GetxController {
         var loginEmail = e;
 
         if (!isEmail) {
-          final user = await UserRepo().findUserBy(UserModel.kUsername, e);
+          final user = await Repository.userRepo.findUserBy(UserModel.kUsername, e);
           DevLog.eWithTag("User Info", user.toString());
-          loginEmail = user?.email ?? e;
+          if (user == null) {
+            onLoginError?.call('Login failed. User not found!');
+            return;
+          } else {
+            loginEmail = user.email;
+          }
         }
 
         final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(

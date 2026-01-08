@@ -4,6 +4,7 @@ import 'package:flutter_pos_sample/app/controllers/titlebar_controller.dart';
 import 'package:get/get.dart';
 
 import 'app/controllers/user_controller.dart';
+import 'app/repo/user_repo.dart';
 
 class MainBinding extends Bindings {
   @override
@@ -13,6 +14,10 @@ class MainBinding extends Bindings {
     Get.put<SettingController>(SettingController(), permanent: true);
     Get.put<TitleBarController>(TitleBarController(), permanent: true);
     Get.put<ThemeController>(ThemeController(), permanent: true);
+
+    // Repositories
+    Get.lazyPut<UserRepo>(() => UserRepo(), fenix: true);
+
   }
 
 }

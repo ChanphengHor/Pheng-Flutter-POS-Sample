@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pos_sample/app/controllers/text_field_controller.dart';
 import 'package:flutter_pos_sample/app/model/user_model.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
-import 'package:flutter_pos_sample/app/repo/user_repo.dart';
 import 'package:flutter_pos_sample/util/dev_log.dart';
 import 'package:get/get.dart';
 
 import '../../../util/get_dialog.dart';
+import '../../network/repository.dart';
 import '../common/title_bar_state.dart';
 
 class UserRegisterController extends BaseController {
@@ -53,7 +53,7 @@ class UserRegisterController extends BaseController {
       throw Exception('Only lowercase letters, numbers, underscores allowed!');
     }
 
-    final exists = await UserRepo().findUserByUsername(normalized);
+    final exists = await Repository.userRepo.findUserByUsername(normalized);
     if (exists) {
       throw Exception('Username already taken');
     }
@@ -69,7 +69,7 @@ class UserRegisterController extends BaseController {
       throw Exception('Invalid email!');
     }
 
-    UserModel? exists = await UserRepo().findUserBy(UserModel.kEmail, normalized);
+    UserModel? exists = await Repository.userRepo.findUserBy(UserModel.kEmail, normalized);
     if (exists != null) {
       if (email.toLowerCase() == exists.email.toLowerCase()) {
         throw Exception('Email already registered!');
@@ -173,11 +173,12 @@ class UserRegisterController extends BaseController {
 
       final u = cred.user;
       if (u != null) {
-        final successReg = await UserRepo().createWithId(user.uid, user);
+        final successReg = await Repository.userRepo.createWithId(user.uid, user);
         DevLog.eWithTag("Register User", successReg);
         if (successReg) {
           Get.back(result: (email: emailController.controller.text.trim()));
         } else {
+          await u.delete();
           alertConfirm(
               title: 'Error',
               message: "Registration Failed!",
