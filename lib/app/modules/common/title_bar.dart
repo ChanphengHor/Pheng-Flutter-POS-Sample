@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
@@ -8,7 +6,7 @@ import '../../theme/app_colors.dart';
 
 class TitleBar extends StatelessWidget {
   final String title;
-  final Color backgroundColor;
+  final Color? backgroundColor;
   final Color? titleColor;
   final Color? iconColor;
   final bool showBackButton;
@@ -17,7 +15,7 @@ class TitleBar extends StatelessWidget {
   final double height;
   final TextStyle? titleStyle;
   final bool centerTitle;
-  final TitleOptions? titleOptions;
+  final List<TitleOptions>? titleOptions;
 
   const TitleBar({
     super.key,
@@ -31,12 +29,26 @@ class TitleBar extends StatelessWidget {
     this.titleStyle,
     this.centerTitle = true,
     this.showXButton = false,
-    this.titleOptions,
+    this.titleOptions = const [],
   });
+
+  List<Widget> get _leftOptions =>
+      titleOptions
+          ?.where((o) => o.position == TitleOptionPosition.left)
+          .expand((o) => o.widgets)
+          .toList()
+          ?? [];
+
+  List<Widget> get _rightOptions =>
+      titleOptions
+          ?.where((o) => o.position == TitleOptionPosition.right)
+          .expand((o) => o.widgets)
+          .toList()
+          ?? [];
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = backgroundColor ?? Theme.of(context).primaryColor;
+    final bgColor = backgroundColor?? AppColors.primary;
     final icColor = iconColor ?? Colors.white;
 
     return Container(
@@ -49,73 +61,63 @@ class TitleBar extends StatelessWidget {
 
           // Title Bar
           Container(
+            width: double.infinity,
             height: height,
             padding: const EdgeInsets.symmetric(horizontal: 0),
             child: Stack(
               children: [
-                // Leading Widget (Back button or custom)
-                if (titleOptions != null && titleOptions!.onLeft)
+                // LEFT: custom options OR back button
+                if (_leftOptions.isNotEmpty)
                   Positioned(
                     left: 0,
                     top: 0,
                     bottom: 0,
-                    child: Row(
-                      children: titleOptions!.options,
-                    ),
+                    child: Row(children: _leftOptions),
                   )
-                else
-                  if (showBackButton)
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: IconButton(
-                          icon: Icon(Icons.arrow_back, color: icColor),
-                          onPressed: onBackPressed ?? () => Get.back(result: true),
-                          padding: EdgeInsets.zero,
-                        ),
+                else if (showBackButton)
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: IconButton(
+                        icon: Icon(Icons.arrow_back, color: icColor),
+                        onPressed: onBackPressed ?? () => Get.back(result: true),
+                        padding: EdgeInsets.zero,
                       ),
                     ),
-
-                // Title
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 48.0),
-                    child: _buildTitle(),
                   ),
+
+                // ✅ No Expanded needed in a Stack.
+                Positioned.fill(
+                  child: _buildTitle()
                 ),
 
-                if (titleOptions != null && !(titleOptions!.onLeft))
+                // RIGHT: custom options OR X button
+                if (_rightOptions.isNotEmpty)
                   Positioned(
                     right: 0,
                     top: 0,
                     bottom: 0,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
-                      child: Row(
-                        children: titleOptions!.options,
-                      ),
-                    ),
+                    child: Row(children: _rightOptions),
                   )
-                else
-                  if (showXButton)
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      bottom: 0,
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: IconButton(
-                          icon: Icon(Icons.close, color: icColor),
-                          onPressed: onBackPressed ?? () => Get.back(),
-                          padding: EdgeInsets.zero,
-                        ),
+                else if (showXButton)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: IconButton(
+                        icon: Icon(Icons.close, color: icColor),
+                        onPressed: onBackPressed ?? () => Get.back(),
+                        padding: EdgeInsets.zero,
                       ),
                     ),
+                  ),
               ],
             ),
           ),
@@ -127,50 +129,62 @@ class TitleBar extends StatelessWidget {
   Widget _buildTitle() {
     final txtColor = titleColor ?? Colors.white;
     if (centerTitle) {
-      return Center(
-        child: Text(
-          title,
-          style: titleStyle ??
-              TextStyle(
-                color: txtColor,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
-          overflow: TextOverflow.ellipsis,
+      return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 48.0),
+        child: Center(
+          child: Text(
+            title,
+            style: titleStyle ??
+                TextStyle(
+                  color: txtColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       );
     } else {
-      return Padding(
-        padding: const EdgeInsets.only(left: 16),
-        child: Text(
-          title,
-          style: titleStyle ??
-              TextStyle(
-                color: txtColor,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
-          overflow: TextOverflow.ellipsis,
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: (_leftOptions.isNotEmpty || showBackButton) ? 48.0 : 18.0,
+            right: (_rightOptions.isNotEmpty || showXButton) ? 48.0 : 18.0,
+          ),
+          child: Text(
+            title,
+            style: titleStyle ??
+                TextStyle(
+                  color: txtColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       );
     }
   }
 }
 
-class TitleOptions {
-  final bool onLeft;
-  final List<Widget> options;
 
-  const TitleOptions._({
-    required this.onLeft,
-    required this.options,
+enum TitleOptionPosition { left, right }
+
+class TitleOptions {
+  final TitleOptionPosition position;
+  final List<Widget> widgets;
+
+  const TitleOptions({
+    required this.position,
+    required this.widgets,
   });
 
-  factory TitleOptions.left(List<Widget> options) {
-    return TitleOptions._(onLeft: true, options: options);
+  factory TitleOptions.left(List<Widget> widgets) {
+    return TitleOptions(position: TitleOptionPosition.left, widgets: widgets);
   }
 
-  factory TitleOptions.right(List<Widget> options) {
-    return TitleOptions._(onLeft: false, options: options);
+  factory TitleOptions.right(List<Widget> widgets) {
+    return TitleOptions(position: TitleOptionPosition.right, widgets: widgets);
   }
 }

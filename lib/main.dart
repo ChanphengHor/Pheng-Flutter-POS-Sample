@@ -10,6 +10,7 @@ import 'app/modules/base/route_observer.dart';
 import 'app/modules/common/title_bar.dart';
 import 'app/network/firestore_service.dart';
 import 'app/routes/app_pages.dart';
+import 'app/theme/app_colors.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -59,7 +60,7 @@ class MyApp extends StatelessWidget {
       initialRoute: AppPages.INITIAL,
       initialBinding: AppPages.INITIAL_BINDING,
       getPages: AppPages.routes,
-      defaultTransition: Transition.cupertino,
+      defaultTransition: Transition.cupertino, //Transition.cupertino,
       transitionDuration: Duration(milliseconds: 300),
       builder: (context, child) {
         final titleBarController = Get.find<TitleBarController>();
@@ -69,6 +70,7 @@ class MyApp extends StatelessWidget {
             AnnotatedRegion<SystemUiOverlayStyle>(
               value: themeController.systemUiStyle.value,
               child: Scaffold(
+                backgroundColor: themeController.safeAreaColor.value,
                 body: Column(
                   children: [
 
@@ -79,6 +81,7 @@ class MyApp extends StatelessWidget {
                         showBackButton: titleBarController.showBackButton.value,
                         showXButton: titleBarController.showXButton.value,
                         centerTitle: titleBarController.centerTitle.value,
+                        backgroundColor: titleBarController.backgroundColor.value,
                         onBackPressed: titleBarController.onBackPressed.value,
                         titleOptions: titleBarController.titleOptions.value,
                       ),
@@ -88,6 +91,10 @@ class MyApp extends StatelessWidget {
                       child: child ?? SizedBox(),
                     ),
                   ],
+                ),
+                bottomNavigationBar: SafeArea(
+                  top: false,
+                  child: const SizedBox.shrink(),
                 ),
               ),
             )

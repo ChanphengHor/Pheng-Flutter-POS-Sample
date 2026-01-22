@@ -10,6 +10,8 @@ abstract class Routes {
   static const USER_REGISTER = _Paths.USER_REGISTER;
   static const USER_VERIFY = _Paths.USER_VERIFY;
   static const SIDE_MENU = _Paths.SIDE_MENU;
+  static const SHOP_LIST = _Paths.SHOP_LIST;
+  static const ADMIN = _Paths.ADMIN;
 }
 
 abstract class _Paths {
@@ -21,4 +23,6 @@ abstract class _Paths {
   static const USER_REGISTER = '/user-register';
   static const USER_VERIFY = '/user-verify';
   static const SIDE_MENU = '/side-menu';
+  static const SHOP_LIST = '/shop-list';
+  static const ADMIN = '/admin';
 }

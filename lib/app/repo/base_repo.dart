@@ -37,6 +37,24 @@ abstract class BaseRepo<T> {
     }
   }
 
+  Future<List<String>> createBatch(List<T> models) async {
+    final List<String> docIds = [];
+
+    try {
+      for (var model in models) {
+        final docRef = await firestoreService.addDocument(
+          collectionName,
+          toFirestore(model),
+        );
+        docIds.add(docRef.id);
+      }
+      return docIds;
+    } catch (e) {
+      DevLog.eWithTag("BaseRepo", "Failed to create documents: $e");
+      return docIds; // Returns successfully created IDs
+    }
+  }
+
   // Create with custom ID
   Future<bool> createWithId(String id, T model) async {
     try {
@@ -48,6 +66,89 @@ abstract class BaseRepo<T> {
       return true;
     } catch (e) {
       DevLog.eWithTag("BaseRepo", 'Failed to create document with ID: $e');
+      return false;
+    }
+  }
+
+  Future<Map<String, bool>> createBatchWithIds(Map<String, T> modelsWithIds) async {
+    final Map<String, bool> results = {};
+
+    try {
+      for (var entry in modelsWithIds.entries) {
+        final success = await firestoreService.setDocument(
+          collectionName,
+          entry.key, // Custom ID
+          toFirestore(entry.value), // Model data
+        );
+        results[entry.key] = true;
+      }
+      return results;
+    } catch (e) {
+      DevLog.eWithTag("BaseRepo", "Failed to create documents: $e");
+      return results;
+    }
+  }
+
+  /// Atomic = "All or Nothing"
+  /// Atomic (Batch):
+  ///
+  /// ✅ All 5 shops created → Success
+  /// ❌ 0 shops created → One failed, all rolled back
+  /// No partial data!
+  ///
+  /// Non-Atomic (Loop):
+  ///
+  /// ✅ 3 shops created → Then failed
+  /// ❌ 2 shops missing → But first 3 are in database
+  /// Partial data = messy!
+  Future<List<String>> createBatchWithIdsAtomic(
+      Map<String, T> modelsWithIds
+      ) async {
+    if (modelsWithIds.isEmpty) return [];
+
+    try {
+      final batch = FirebaseFirestore.instance.batch();
+      final List<String> docIds = [];
+
+      for (var entry in modelsWithIds.entries) {
+        final docRef = FirebaseFirestore.instance
+            .collection(collectionName)
+            .doc(entry.key); // Use custom ID
+
+        batch.set(docRef, toFirestore(entry.value));
+        docIds.add(entry.key);
+      }
+
+      // Execute all writes atomically
+      await batch.commit();
+
+      DevLog.iWithTag("BaseRepo", "Created ${docIds.length} documents with custom IDs");
+      return docIds;
+
+    } catch (e) {
+      DevLog.eWithTag("BaseRepo", "Failed to batch create: $e");
+      return [];
+    }
+  }
+
+  // ✅ Clear entire collection
+  Future<bool> clearCollection() async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection(collectionName)
+          .get();
+
+      // Delete all documents one by one
+      for (var doc in snapshot.docs) {
+        await doc.reference.delete();
+      }
+
+      DevLog.iWithTag("BaseRepo",
+          "Cleared ${snapshot.docs.length} documents from $collectionName");
+      return true;
+
+    } catch (e) {
+      DevLog.eWithTag("BaseRepo", "Failed to clear collection: $e");
       return false;
     }
   }
@@ -68,9 +169,26 @@ abstract class BaseRepo<T> {
   }
 
   // Read all
-  Future<List<T>?> getAll() async {
+  Future<List<T>?> fetchAll() async {
     try {
       final snapshot = await firestoreService.getCollection(collectionName);
+      return snapshot.docs.map((doc) => fromFirestore(doc)).toList();
+    } catch (e) {
+      DevLog.eWithTag("BaseRepo", 'Failed to get all documents: $e');
+    }
+    return null;
+  }
+
+  // Read all
+  Future<List<T>?> fetchAllShortBy(String orderBy,{
+    bool descending = false,
+  }) async {
+    try {
+      final snapshot = await firestoreService.getCollection(
+        collectionName,
+        orderBy: orderBy,
+        descending: descending,
+      );
       return snapshot.docs.map((doc) => fromFirestore(doc)).toList();
     } catch (e) {
       DevLog.eWithTag("BaseRepo", 'Failed to get all documents: $e');
@@ -141,6 +259,7 @@ abstract class BaseRepo<T> {
     required String field,
     required dynamic value,
     int? limit,
+    QueryCondition queryCondition = QueryCondition.isEqualTo,
     String? orderBy,
     bool descending = false,
   }) async {
@@ -152,6 +271,7 @@ abstract class BaseRepo<T> {
         limit: limit,
         orderBy: orderBy,
         descending: descending,
+        queryCondition: queryCondition,
       );
 
       return snapshot.docs.map((doc) => fromFirestore(doc)).toList();
@@ -159,26 +279,6 @@ abstract class BaseRepo<T> {
       DevLog.eWithTag("BaseRepo", 'Failed to query documents: $e');
       return null;
     }
-  }
-
-
-  /// Get the first document matching a field (uses limit = 1)
-  Future<T?> getFirstWhere({
-    required String field,
-    required dynamic value,
-    String? orderBy,
-    bool descending = false,
-  }) async {
-    final list = await getWhere(
-      field: field,
-      value: value,
-      limit: 1,
-      orderBy: orderBy,
-      descending: descending,
-    );
-
-    if (list == null || list.isEmpty) return null;
-    return list.first;
   }
 
   // Stream where
@@ -191,4 +291,46 @@ abstract class BaseRepo<T> {
         .map((snapshot) =>
         snapshot.docs.map((doc) => fromFirestore(doc)).toList());
   }
+
+  Future<T?> findBy(
+      String field,
+      String value, {
+        bool caseSensitive = true,
+        QueryCondition queryCondition = QueryCondition.isEqualTo,
+      }) async {
+    final normalizedValue = caseSensitive
+        ? value.trim()
+        : value.trim().toLowerCase();
+
+    final list = await getWhere(
+      field: field,
+      value: normalizedValue,
+      limit: 1,
+      queryCondition: queryCondition
+    );
+
+    if (list == null || list.isEmpty) return null;
+    return list.first;
+  }
+
+  Future<List<T>?> findListBy(
+      String field,
+      String value, {
+        bool caseSensitive = true,
+        QueryCondition queryCondition = QueryCondition.isEqualTo,
+      }) async {
+    final normalizedValue = caseSensitive
+        ? value.trim()
+        : value.trim().toLowerCase();
+
+    final list = await getWhere(
+      field: field,
+      value: normalizedValue,
+      queryCondition: queryCondition
+    );
+
+    if (list == null || list.isEmpty) return null;
+    return list;
+  }
+
 }

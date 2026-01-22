@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 class ThemeController extends GetxController {
   final systemUiStyle = statusBarLightIcons.obs;
+  final safeAreaColor = Colors.white.obs;
 
   void setDarkStatusBar() => setStatusBar(statusBarDarkIcons);
   void setLightStatusBar() => setStatusBar(statusBarLightIcons);
@@ -11,6 +12,10 @@ class ThemeController extends GetxController {
   void setStatusBar(SystemUiOverlayStyle style) {
     systemUiStyle.value = style;
     SystemChrome.setSystemUIOverlayStyle(style);
+  }
+
+  void setSafeAreaColor(Color color) {
+    safeAreaColor.value = color;
   }
 
   static const statusBarDarkIcons = SystemUiOverlayStyle(
@@ -24,5 +29,7 @@ class ThemeController extends GetxController {
     statusBarIconBrightness: Brightness.light,
     statusBarBrightness: Brightness.dark,
   );
+
+
 
 }

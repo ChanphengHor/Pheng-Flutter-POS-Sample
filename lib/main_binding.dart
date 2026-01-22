@@ -1,6 +1,8 @@
 import 'package:flutter_pos_sample/app/controllers/setting_controller.dart';
 import 'package:flutter_pos_sample/app/controllers/theme_controller.dart';
 import 'package:flutter_pos_sample/app/controllers/titlebar_controller.dart';
+import 'package:flutter_pos_sample/app/repo/shop_owner_repo.dart';
+import 'package:flutter_pos_sample/app/repo/shop_repo.dart';
 import 'package:get/get.dart';
 
 import 'app/controllers/auth_controller.dart';
@@ -19,6 +21,8 @@ class MainBinding extends Bindings {
 
     // Repositories
     Get.lazyPut<UserRepo>(() => UserRepo(), fenix: true);
+    Get.lazyPut<ShopOwnerRepo>(() => ShopOwnerRepo(), fenix: true);
+    Get.lazyPut<ShopRepo>(() => ShopRepo(), fenix: true);
 
   }
 

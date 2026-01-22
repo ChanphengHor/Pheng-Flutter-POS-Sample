@@ -10,6 +10,12 @@ class AppColors {
   static const Color colorE5E3E3 = Color(0xFFE5E3E3);
   static const Color colorFFFFFF = Color(0xFFFFFFFF);
   static const Color colorCACACA = Color(0xFFCACACA);
+  static const Color colorMeow = Color(0x801E88E5);
+  static const Color colorPrimary90 = Color(0xE61E88E5);
+  static const Color colorF6F7F9 = Color(0xFFF6F7F9);
+  static const Color colorF6F7F990 = Color(0xE6F6F7F9);
+  static const Color colorTextBlack = Color(0xFF333333);
+  static const Color color6AAFEB = Color(0xFF6AAFEB);
 
   // Gradients
   static const LinearGradient primaryGradient = LinearGradient(

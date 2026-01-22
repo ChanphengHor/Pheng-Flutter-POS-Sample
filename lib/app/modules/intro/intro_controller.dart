@@ -26,7 +26,7 @@ class IntroController extends BaseController {
       // If already resolved, route immediately
       if (auth.authReady.value) {
         DevLog.e("authReady already true");
-        Get.offAllNamed(auth.user.value != null ? Routes.HOME : Routes.LOGIN);
+        auth.onLoginRoute(auth.user.value);
         return;
       }
 

@@ -15,6 +15,7 @@ abstract class BaseView<T extends BaseController> extends GetView<T> {
   void onResume() {
     controller.applyTitleBar();
     controller.applyStatusBarTheme();
+    controller.applySafeAreaColor();
   }
 
   @override
@@ -22,7 +23,7 @@ abstract class BaseView<T extends BaseController> extends GetView<T> {
     return RouteResume(
       onResume: onResume,
       child: Obx(() => CommonView(
-        loading: controller.isLoading.value,
+        loading: controller.isShowLoadingDialog.value,
         child: buildPage(context),
       )),
     );

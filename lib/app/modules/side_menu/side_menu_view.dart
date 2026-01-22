@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_view.dart';
 import 'package:get/get.dart';
 
+import '../../routes/app_pages.dart';
 import '../../theme/app_colors.dart';
 import 'side_menu_controller.dart';
 
@@ -81,11 +82,13 @@ class SideMenuView extends BaseView<SideMenuController> {
                 children: [
                   Expanded(
                     child: ListView(
-                      children: const [
-                        ListTile(title: Text('Item 1')),
-                        ListTile(title: Text('Item 2')),
-                        ListTile(title: Text('Item 2')),
-                        ListTile(title: Text('Item 2')),
+                      children: [
+                        ListTile(title: const Text('Item 1'), onTap: () {
+                          Get.toNamed(Routes.ADMIN);
+                        }),
+                        const ListTile(title: Text('Item 2')),
+                        const ListTile(title: Text('Item 2')),
+                        const ListTile(title: Text('Item 2')),
                       ],
                     ),
                   ),

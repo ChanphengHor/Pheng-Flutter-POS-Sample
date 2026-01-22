@@ -7,6 +7,8 @@ import '../../controllers/titlebar_controller.dart';
 import '../common/title_bar_state.dart';
 
 abstract class BaseController extends GetxController {
+  Color _safeAreaColor = Colors.white;
+
   TitleBarState _titleBarState = const TitleBarState(
     isShowTitleBar: false
   );
@@ -20,6 +22,17 @@ abstract class BaseController extends GetxController {
   void setStatusBarTheme(SystemUiOverlayStyle style) {
     _style = style;
     applyStatusBarTheme();
+  }
+
+  void setSafeAreaColor(Color color) {
+    if (!Get.isRegistered<ThemeController>()) return;
+    _safeAreaColor = color;
+    Get.find<ThemeController>().setSafeAreaColor(_safeAreaColor);
+  }
+
+  void applySafeAreaColor() {
+    if (!Get.isRegistered<ThemeController>()) return;
+    Get.find<ThemeController>().setSafeAreaColor(_safeAreaColor);
   }
 
   void applyStatusBarTheme() {
@@ -40,10 +53,13 @@ abstract class BaseController extends GetxController {
     Get.find<TitleBarController>().configure(_titleBarState);
   }
 
+  final isShowLoadingDialog = false.obs;
   final isLoading = false.obs;
 
-  void showLoading() => isLoading.value = true;
-  void hideLoading() => isLoading.value = false;
+  void showLoadingDialog() => isShowLoadingDialog.value = true;
+  void hideLoadingDialog() => isShowLoadingDialog.value = false;
+
+  void setLoading(bool value) => isLoading.value = value;
 
   @override
   void onReady() {

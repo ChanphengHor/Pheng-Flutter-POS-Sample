@@ -5,7 +5,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
 import '../../util/dev_log.dart';
+import '../../util/shared_pref.dart';
 import '../../util/utils.dart';
+import '../core/const/app_const.dart';
 import '../core/di/controller_locator.dart';
 import '../core/di/repository_locator.dart';
 import '../model/user_model.dart';
@@ -71,29 +73,28 @@ class AuthController extends GetxController {
       return;
     }
 
-    final isEmail = GetUtils.isEmail(usernameEmailTrim);
-    var verifiedEmail = "";
-
-    /// is Email detected
-    if (isEmail) {
-      verifiedEmail = usernameEmailTrim;
-    }
-
-    /// is username detected
-    else {
-      final user = await RepositoryLocator.userRepo.findUserBy(UserModel.kUsername, usernameEmailTrim);
-      DevLog.eWithTag("User Info", user.toString());
-      if (user == null) {
-        onLoginError?.call('Login failed. User not found!');
-        return;
-      } else {
-        verifiedEmail = user.email;
-      }
-    }
-
-    onLoading?.call(true);
-
     try {
+      onLoading?.call(true);
+
+      final isEmail = GetUtils.isEmail(usernameEmailTrim);
+      var verifiedEmail = "";
+
+      /// is Email detected
+      if (isEmail) {
+        verifiedEmail = usernameEmailTrim;
+      }
+      /// is username detected
+      else {
+        final user = await RepositoryLocator.userRepo.findUserBy(UserModel.kUsername, usernameEmailTrim);
+        DevLog.eWithTag("Fetched UserInfo", user.toString());
+        if (user == null) {
+          onLoginError?.call('Login failed. User not found!');
+          return;
+        } else {
+          verifiedEmail = user.email;
+        }
+      }
+
       final hasNet = await Utils.hasInternet();
 
       // ---- OFFLINE: only allow if Firebase already has a session ----
@@ -101,6 +102,7 @@ class AuthController extends GetxController {
         if (user.value != null) {
           final emailDB = user.value?.email??'';
           if (verifiedEmail == emailDB) {
+            await SharedPref.setBool(AppConst.keyAutoLogin, isAutoLogin);
             onOfflineLoginSuccess?.call(user.value);
           } else {
             onLoginError?.call("Login failed. An internet connection is required for the first login.");
@@ -125,6 +127,7 @@ class AuthController extends GetxController {
           return;
         }
 
+        await SharedPref.setBool(AppConst.keyAutoLogin, isAutoLogin);
         onLoginSuccess?.call(user.value);
       }
 

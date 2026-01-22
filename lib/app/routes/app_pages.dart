@@ -1,6 +1,9 @@
 import 'package:get/get.dart';
 
 import '../../main_binding.dart';
+import '../../util/animation/down_top_up_animation.dart';
+import '../modules/admin/admin_binding.dart';
+import '../modules/admin/admin_view.dart';
 import '../modules/home/home_binding.dart';
 import '../modules/home/home_view.dart';
 import '../modules/intro/intro_binding.dart';
@@ -9,6 +12,8 @@ import '../modules/login/login_binding.dart';
 import '../modules/login/login_view.dart';
 import '../modules/setting/setting_binding.dart';
 import '../modules/setting/setting_view.dart';
+import '../modules/shop_list/shop_list_binding.dart';
+import '../modules/shop_list/shop_list_view.dart';
 import '../modules/side_menu/side_menu_binding.dart';
 import '../modules/side_menu/side_menu_view.dart';
 import '../modules/user_register/user_register_binding.dart';
@@ -56,10 +61,22 @@ class AppPages {
       binding: UserVerifyBinding(),
     ),
     GetPage(
-      name: _Paths.SIDE_MENU,
-      page: () => const SideMenuView(),
-      binding: SideMenuBinding(),
-      transition: Transition.noTransition
+        name: _Paths.SIDE_MENU,
+        page: () => const SideMenuView(),
+        binding: SideMenuBinding(),
+        transition: Transition.noTransition),
+    GetPage(
+      name: _Paths.SHOP_LIST,
+      page: () => const ShopListView(),
+      binding: ShopListBinding(),
+      transition: Transition.downToUp, // “slide up”
+      fullscreenDialog: true, // <-- key: Home won't do the weird push animation
+      transitionDuration: const Duration(milliseconds: 300),
+    ),
+    GetPage(
+      name: _Paths.ADMIN,
+      page: () => const AdminView(),
+      binding: AdminBinding(),
     ),
   ];
 }

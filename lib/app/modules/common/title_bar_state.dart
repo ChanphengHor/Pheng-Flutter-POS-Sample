@@ -1,14 +1,17 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_pos_sample/app/modules/common/title_bar.dart';
 
+import '../../theme/app_colors.dart';
+
 class TitleBarState {
   final String title;
+  final Color? backgroundColor;
   final bool isShowTitleBar;
   final bool showBackButton;
   final bool showXButton;
   final bool centerTitle;
   final VoidCallback? onBackPressed;
-  final TitleOptions? titleOptions;
+  final List<TitleOptions>? titleOptions;
 
   const TitleBarState({
     this.title = '',
@@ -18,6 +21,7 @@ class TitleBarState {
     this.centerTitle = true,
     this.onBackPressed,
     this.titleOptions,
+    this.backgroundColor = AppColors.primary,
   });
 
   /// No title bar at all (Login, Splash, Onboarding)
@@ -28,7 +32,8 @@ class TitleBarState {
         showXButton = false,
         centerTitle = true,
         onBackPressed = null,
-        titleOptions = null;
+        titleOptions = null,
+        backgroundColor = null;
 
   /// Standard page with back button
   const TitleBarState.page({
@@ -38,6 +43,7 @@ class TitleBarState {
   })  : isShowTitleBar = true,
         showBackButton = true,
         showXButton = false,
+        backgroundColor = null,
         titleOptions = null;
 
   /// Modal / dialog-like screen with close (X)
@@ -48,6 +54,7 @@ class TitleBarState {
   })  : isShowTitleBar = true,
         showBackButton = false,
         showXButton = true,
+        backgroundColor = null,
         titleOptions = null;
 
   /// Modal / dialog-like screen with close (X)
@@ -55,6 +62,7 @@ class TitleBarState {
     required this.title,
     this.centerTitle = true,
     this.onBackPressed,
+    this.backgroundColor,
   })  : isShowTitleBar = true,
         showBackButton = true,
         showXButton = false,
@@ -65,6 +73,7 @@ class TitleBarState {
   const TitleBarState.titleOnly({
     required this.title,
     this.centerTitle = true,
+    this.backgroundColor,
   })  : isShowTitleBar = true,
         showBackButton = false,
         onBackPressed = null,
@@ -79,6 +88,7 @@ class TitleBarState {
         centerTitle = true,
         showBackButton = false,
         onBackPressed = null,
+        backgroundColor = null,
         showXButton = false;
 
 

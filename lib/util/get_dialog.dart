@@ -31,6 +31,7 @@ class DialogHandling {
 DialogHandling alertConfirm({
   String title = "",
   String message = "",
+  String confirmText = "Confirm",
   List<Widget> Function(DialogHandling handle)? actionsBuilder,
   VoidCallback? onConfirm,
   bool absorbPointers = true,
@@ -53,7 +54,7 @@ DialogHandling alertConfirm({
                 handle.dismiss();
                 onConfirm?.call();
               },
-              child: const Text('Confirm'),
+              child: Text(confirmText),
             ),
           ];
 

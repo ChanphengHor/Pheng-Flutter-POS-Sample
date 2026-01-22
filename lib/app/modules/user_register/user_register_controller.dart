@@ -157,7 +157,7 @@ class UserRegisterController extends BaseController {
 
     try {
       FocusScope.of(context).unfocus();
-      showLoading();
+      showLoadingDialog();
 
       final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: emailController.controller.text.trim(),
@@ -202,7 +202,7 @@ class UserRegisterController extends BaseController {
           }
       );
     } finally {
-      hideLoading();
+      hideLoadingDialog();
     }
   }
 

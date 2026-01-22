@@ -103,16 +103,11 @@ class UserRepo extends BaseRepo<UserModel> {
   // }
   ///
   Future<bool> findUserByUsername(String username) async {
-    final user = await findUserBy(UserModel.kUsername, username, caseSensitive: false);
+    final user = await findBy(UserModel.kUsername, username, caseSensitive: false);
     return user != null;
   }
 
   Future<UserModel?> findUserBy(String field, String value, {bool caseSensitive = true}) async {
-    final user = await getFirstWhere(
-      field: field,
-      value: (!caseSensitive) ? value.trim() : value.trim().toLowerCase(),
-    );
-
-    return user;
+    return findBy(field, value, caseSensitive: caseSensitive);
   }
 }

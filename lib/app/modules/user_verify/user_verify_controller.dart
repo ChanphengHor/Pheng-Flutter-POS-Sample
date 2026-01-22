@@ -15,7 +15,7 @@ class UserVerifyController extends BaseController {
 
   void verifyEmail() async {
     try {
-      showLoading();
+      showLoadingDialog();
       final u = FirebaseAuth.instance.currentUser;
       await u?.sendEmailVerification();
     } catch (e) {
@@ -32,7 +32,7 @@ class UserVerifyController extends BaseController {
           }
       );
     } finally {
-      hideLoading();
+      hideLoadingDialog();
     }
   }
 }

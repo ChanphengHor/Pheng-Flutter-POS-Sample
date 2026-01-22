@@ -62,10 +62,34 @@ class FirestoreService extends GetxService {
   }
 
   // Get collection
-  Future<QuerySnapshot<Map<String, dynamic>>> getCollection(
-      String collection,
-      ) {
-    return _firestore.collection(collection).get();
+  // Get collection with multiple options
+  Future<QuerySnapshot> getCollection(
+      String collectionName, {
+        String? orderBy,
+        bool descending = false,
+        int? limit,
+        Map<String, dynamic>? where,
+      }) async {
+    Query query = firestore.collection(collectionName);
+
+    // Add where conditions
+    if (where != null) {
+      where.forEach((field, value) {
+        query = query.where(field, isEqualTo: value);
+      });
+    }
+
+    // Add ordering
+    if (orderBy != null) {
+      query = query.orderBy(orderBy, descending: descending);
+    }
+
+    // Add limit
+    if (limit != null) {
+      query = query.limit(limit);
+    }
+
+    return await query.get();
   }
 
   // Get collection with query
@@ -73,12 +97,35 @@ class FirestoreService extends GetxService {
       String collection, {
         required String field,
         required dynamic value,
+        QueryCondition queryCondition = QueryCondition.isEqualTo, // NEW
         int? limit,
         String? orderBy,
         bool descending = false,
       }) {
     Query<Map<String, dynamic>> query =
-    _firestore.collection(collection).where(field, isEqualTo: value);
+    _firestore.collection(collection);
+
+    switch (queryCondition) {
+      case QueryCondition.isEqualTo:
+        query = query.where(field, isEqualTo: value);
+        break;
+
+      case QueryCondition.arrayContains:
+        query = query.where(field, arrayContains: value);
+        break;
+
+      case QueryCondition.arrayContainsAny:
+        query = query.where(field, arrayContainsAny: value as List);
+        break;
+
+      case QueryCondition.whereIn:
+        query = query.where(field, whereIn: value as List);
+        break;
+
+      case QueryCondition.isNull:
+        query = query.where(field, isNull: true);
+        break;
+    }
 
     if (orderBy != null) {
       query = query.orderBy(orderBy, descending: descending);
@@ -153,4 +200,12 @@ class FirestoreService extends GetxService {
 
     await batch.commit();
   }
+}
+
+enum QueryCondition {
+  isEqualTo,
+  arrayContains,
+  arrayContainsAny,
+  whereIn,
+  isNull,
 }

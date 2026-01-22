@@ -5,7 +5,6 @@ import 'package:flutter_pos_sample/app/theme/app_colors.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/user_controller.dart';
-import '../../core/di/controller_locator.dart';
 import '../common/title_bar.dart';
 import '../side_menu/side_menu_controller.dart';
 import 'home_controller.dart';
@@ -34,7 +33,9 @@ class HomeView extends BaseView<HomeController> {
             color: AppColors.primary, // Drawer Status bar color
             child: Column(
               children: [
-                SizedBox(height: MediaQueryData.fromView(View.of(context)).padding.top),
+                SizedBox(
+                  height: MediaQueryData.fromView(View.of(context)).padding.top,
+                ),
                 Expanded(
                   child: GetBuilder<SideMenuController>(
                     init: SideMenuController(),
@@ -48,9 +49,7 @@ class HomeView extends BaseView<HomeController> {
       ),
       endDrawer: Drawer(
         width: MediaQuery.of(context).size.width,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       onDrawerChanged: (isOpened) => {
         //controller.setStatusBarTheme(
@@ -61,39 +60,103 @@ class HomeView extends BaseView<HomeController> {
         color: AppColors.backgroundColor,
         child: Column(
           children: [
+            Obx(() {
+              final hasShop = controller.shopOwnerList.isNotEmpty;
+              return TitleBar(
+                title: _manageTitle(!hasShop),
+                showBackButton: false,
+                showXButton: false,
+                centerTitle: hasShop,
+                titleOptions: [
+                  TitleOptions.left(
+                    _manageLeftTitleOptions(!hasShop),
+                  )
+                ],
+              );
+            }),
 
-            TitleBar(
-              title: ControllerLocator.userController.userInfo.username,
-              showBackButton: false,
-              showXButton: false,
-              titleOptions: TitleOptions.left(
-                  [
-                    IconButton(
-                      icon: Icon(Icons.menu, color: Colors.white),
-                      onPressed: controller.openDrawer,
-                      padding: EdgeInsets.zero,
-                    )
-                  ]
-              ),
+            Expanded(
+              child: Obx(() {
+                final hasShop = controller.shopOwnerList.isNotEmpty;
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    //await controller.fetchShopOwners(); // <-- your API / reload method
+                    await Future.wait([
+                      Future.delayed(const Duration(seconds: 100)),
+                      // keep indicator at least 1s
+                    ]);
+                  },
+                  child: hasShop ? _gogo() : _gogoEmptyView(),
+                );
+              }),
             ),
-
-            Text(
-              'HomeView is working',
-              style: TextStyle(fontSize: 20),
-            ),
-
-            SizedBox(height: 50),
-
-            InkWell(
-              onTap: () => controller.onTapMenu(),
-              child: Text(
-                'Open Menu',
-                style: TextStyle(fontSize: 20),
-              ),
-            )
           ],
         ),
       ),
     );
+  }
+
+  String _manageTitle(bool hasShop) =>
+      (hasShop) ? 'getSelectedShop' : 'Choose your business';
+
+  List<Widget> _manageLeftTitleOptions(bool hasShop) {
+    if (hasShop) {
+      return [
+        IconButton(
+          icon: const Icon(Icons.menu, color: Colors.white),
+          onPressed: controller.openDrawer,
+          padding: EdgeInsets.zero,
+        ),
+      ];
+    } else {
+      return const []; // no widgets
+    }
+  }
+
+  Widget _gogo() {
+    return Obx(() {
+      if (controller.isLoading.value) {
+        return const Center(child: CircularProgressIndicator());
+      }
+
+      return const Center(child: Text('Gogo'));
+    });
+  }
+
+  Widget _gogoEmptyView() {
+    return Obx(() {
+      if (controller.isLoading.value) {
+        return const Center(child: CircularProgressIndicator());
+      }
+
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center, // Add this
+          children: [
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset('assets/images/no_shop_found.png', width: double.infinity)
+              ),
+            ),
+
+            SizedBox(height: 48),
+
+            ElevatedButton(onPressed: controller.gotoShopList,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8), // Optional: rounded corners
+                  ),
+                ),
+                child: const Text('Create a business')
+            )
+          ],
+        ),
+      );
+    });
   }
 }

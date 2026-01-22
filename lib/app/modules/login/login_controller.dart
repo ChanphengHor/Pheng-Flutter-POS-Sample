@@ -73,9 +73,9 @@ class LoginController extends BaseController {
       },
       onLoading: (bool isLoading) {
         if (isLoading) {
-          showLoading();
+          showLoadingDialog();
         } else {
-          hideLoading();
+          hideLoadingDialog();
         }
       },
       onLoginSuccess: (User? user) {
