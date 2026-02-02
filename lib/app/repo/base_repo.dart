@@ -22,6 +22,10 @@ abstract class BaseRepo<T> {
     return data;
   }
 
+  String newDocId() {
+    return FirebaseFirestore.instance.collection(collectionName).doc().id;
+  }
+
   // Create
   Future<String> create(T model) async {
     try {

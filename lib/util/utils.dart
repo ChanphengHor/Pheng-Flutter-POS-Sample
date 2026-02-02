@@ -1,18 +1,43 @@
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 class Utils {
+  static final RegExp _ansiRegex = RegExp(r'\x1B\[[0-9;]*m');
+
   /// Prettifies a JSON string (adds indentation for readability).
-  static String prettify(String jsonStr) {
+  static String prettify(Object? value, {int indent = 2}) {
     try {
-      final decoded = jsonDecode(jsonStr);
-      const encoder = JsonEncoder.withIndent('  '); // 2 spaces
-      return encoder.convert(decoded);
+      final encoder = JsonEncoder.withIndent(
+        ' ' * indent,
+        _toEncodable,
+      );
+
+      final pretty = encoder.convert(value);
+      return pretty.replaceAll(_ansiRegex, '');
     } catch (e) {
-      return "Invalid JSON: $e";
+      return '<< Invalid JSON: $e >>';
     }
   }
+
+  static Object? _toEncodable(dynamic v) {
+    if (v == null) return null;
+
+    // Firestore
+    if (v is Timestamp) {
+      return v.toDate().toIso8601String();
+    }
+
+    // Dart core
+    if (v is DateTime) {
+      return v.toIso8601String();
+    }
+
+    // Fallback (enums, objects, etc.)
+    return v.toString();
+  }
+
 
   /// Returns true if internet is available
   static Future<bool> hasInternet() async {

@@ -12,6 +12,7 @@ abstract class Routes {
   static const SIDE_MENU = _Paths.SIDE_MENU;
   static const SHOP_LIST = _Paths.SHOP_LIST;
   static const ADMIN = _Paths.ADMIN;
+  static const STATUS = _Paths.STATUS;
 }
 
 abstract class _Paths {
@@ -25,4 +26,5 @@ abstract class _Paths {
   static const SIDE_MENU = '/side-menu';
   static const SHOP_LIST = '/shop-list';
   static const ADMIN = '/admin';
+  static const STATUS = '/status';
 }

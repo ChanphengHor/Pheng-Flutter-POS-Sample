@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_view.dart';
 import 'package:flutter_pos_sample/app/modules/side_menu/side_menu_view.dart';
 import 'package:flutter_pos_sample/app/theme/app_colors.dart';
 import 'package:get/get.dart';
+import 'package:lottie/lottie.dart';
 
 import '../../controllers/user_controller.dart';
 import '../common/title_bar.dart';
@@ -63,10 +65,10 @@ class HomeView extends BaseView<HomeController> {
             Obx(() {
               final hasShop = controller.shopOwnerList.isNotEmpty;
               return TitleBar(
-                title: _manageTitle(!hasShop),
+                title: _manageTitle(hasShop),
                 showBackButton: false,
                 showXButton: false,
-                centerTitle: hasShop,
+                centerTitle: false,
                 titleOptions: [
                   TitleOptions.left(
                     _manageLeftTitleOptions(!hasShop),
@@ -78,15 +80,37 @@ class HomeView extends BaseView<HomeController> {
             Expanded(
               child: Obx(() {
                 final hasShop = controller.shopOwnerList.isNotEmpty;
+
                 return RefreshIndicator(
                   onRefresh: () async {
-                    //await controller.fetchShopOwners(); // <-- your API / reload method
                     await Future.wait([
-                      Future.delayed(const Duration(seconds: 100)),
-                      // keep indicator at least 1s
+                      Future.delayed(const Duration(seconds: 1)), // keep indicator visible
+                      // controller.fetchShopOwners(),
                     ]);
                   },
-                  child: hasShop ? _gogo() : _gogoEmptyView(),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 350),
+                    switchInCurve: Curves.easeIn,
+                    switchOutCurve: Curves.easeOut,
+                    transitionBuilder: (child, animation) {
+                      return ScaleTransition(
+                        scale: Tween<double>(begin: 0.95, end: 1.0).animate(animation),
+                        child: FadeTransition(
+                          opacity: animation,
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: hasShop
+                        ? KeyedSubtree(
+                      key: const ValueKey('shopList'),
+                      child: _shopOwnerList(),
+                    )
+                        : KeyedSubtree(
+                      key: const ValueKey('emptyView'),
+                      child: _emptyView(),
+                    ),
+                  ),
                 );
               }),
             ),
@@ -96,8 +120,7 @@ class HomeView extends BaseView<HomeController> {
     );
   }
 
-  String _manageTitle(bool hasShop) =>
-      (hasShop) ? 'getSelectedShop' : 'Choose your business';
+  String _manageTitle(bool hasShop) => (hasShop) ? 'getSelectedShop' : 'Choose your business';
 
   List<Widget> _manageLeftTitleOptions(bool hasShop) {
     if (hasShop) {
@@ -109,11 +132,17 @@ class HomeView extends BaseView<HomeController> {
         ),
       ];
     } else {
-      return const []; // no widgets
+      return [
+        IconButton(
+          icon: const Icon(Icons.menu, color: Colors.white),
+          onPressed: controller.openDrawer,
+          padding: EdgeInsets.zero,
+        ),
+      ];
     }
   }
 
-  Widget _gogo() {
+  Widget _shopOwnerList() {
     return Obx(() {
       if (controller.isLoading.value) {
         return const Center(child: CircularProgressIndicator());
@@ -123,7 +152,7 @@ class HomeView extends BaseView<HomeController> {
     });
   }
 
-  Widget _gogoEmptyView() {
+  Widget _emptyView() {
     return Obx(() {
       if (controller.isLoading.value) {
         return const Center(child: CircularProgressIndicator());
@@ -131,28 +160,83 @@ class HomeView extends BaseView<HomeController> {
 
       return Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center, // Add this
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-
+            AnimatedSlide(
+              offset: controller.isShowingTextNotFound.value
+                  ? const Offset(0, 0)
+                  : const Offset(0, 0.2),
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeOut,
+              child: AnimatedOpacity(
+                opacity: controller.isShowingTextNotFound.value ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 400),
+                child: Transform.translate(
+                  offset: const Offset(-14, 110),
+                  child: const Text(
+                    'No Shop found!',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset('assets/images/no_shop_found.png', width: double.infinity)
+              child: SizedBox(
+                width: 300,
+                height: 300,
+                child: Transform.scale(
+                  scale: 1.3,
+                  child: Lottie.asset(
+                    'assets/lottie/lottie_searching_items.json',
+                    fit: BoxFit.contain,
+                    controller: controller.animLoadingController,
+                    repeat: true,
+                    onLoaded: (composition) {
+                      controller.animLoadingController.duration = composition.duration;
+                      controller.playAnimNotFound();
+                    },
+                  ),
+                ),
               ),
             ),
 
-            SizedBox(height: 48),
-
-            ElevatedButton(onPressed: controller.gotoShopList,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8), // Optional: rounded corners
+            /// Because of Lottie widget has padding vertical
+            Transform.translate(
+              offset: const Offset(0, -24),
+              child: IgnorePointer(
+                ignoring: !controller.isShowingTextNotFound.value,
+                child: AnimatedScale(
+                  alignment: Alignment.center,
+                  scale: controller.isShowingTextNotFound.value ? 1 : 0.8,
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOut,
+                  child: AnimatedOpacity(
+                    opacity: controller.isShowingTextNotFound.value ? 1 : 0,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOut,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        controller.gotoShopList();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text('Create a business'),
+                    ),
                   ),
                 ),
-                child: const Text('Create a business')
+              ),
             )
           ],
         ),

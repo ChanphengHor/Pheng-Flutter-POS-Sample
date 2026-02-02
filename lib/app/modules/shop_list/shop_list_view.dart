@@ -14,12 +14,13 @@ class ShopListView extends BaseView<ShopListController> {
   @override
   Widget buildPage(BuildContext context) {
     return Obx(() {
-      final hidePrevBtn = controller.isCurrentStep(ShopStep.selectShop);
+      final prevBtnHidden = controller.titleBarConfig.value.prevBtnHide;
+
       return PopScope(
         canPop: false,
         onPopInvokedWithResult: (bool didPop, dynamic result){
           if (!didPop) {
-            if (hidePrevBtn) {
+            if (prevBtnHidden) {
               Get.back();
             } else {
               controller.goPrev();
@@ -56,8 +57,7 @@ class ShopListView extends BaseView<ShopListController> {
       Obx(() {
         final steps = controller.steps;
         final selectedStep = controller.selectedStep;
-        final hidePrevBtn = controller.isCurrentStep(ShopStep.selectShop);
-        final isEnableNextButton = controller.selectIndex.value != -1;
+        final titleBarConfig = controller.titleBarConfig.value;
 
         return Stack(
             children: [
@@ -133,21 +133,30 @@ class ShopListView extends BaseView<ShopListController> {
                                   Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      if (!hidePrevBtn)
+                                      if (!titleBarConfig.prevBtnHide)
 
-                                        /// Prev Button
+                                      /// Prev Button
                                         ElevatedButton(
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: hidePrevBtn
-                                                ? Colors.white.withValues(
-                                                alpha: 0.6)
-                                                : Colors.white,
+                                            backgroundColor: titleBarConfig
+                                                .prevEnabled
+                                                ? Colors.white
+                                                : Colors.white.withValues(
+                                                alpha: 0.6),
+                                            foregroundColor: AppColors.primary,
+                                            disabledBackgroundColor: Colors
+                                                .white
+                                                .withValues(alpha: 0.6),
+                                            disabledForegroundColor: AppColors
+                                                .primary
+                                                .withValues(alpha: 0.6),
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 8,
                                               vertical: 4,
                                             ),
                                             minimumSize: const Size(0, 0),
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
                                             elevation: 0,
                                             shadowColor: Colors.transparent,
                                             shape: RoundedRectangleBorder(
@@ -155,11 +164,17 @@ class ShopListView extends BaseView<ShopListController> {
                                                   .circular(8),
                                             ),
                                           ),
-                                          onPressed: controller.goPrev,
-                                          child: const Text(
+                                          onPressed: titleBarConfig.prevEnabled
+                                              ? controller.goPrev
+                                              : null,
+                                          child: Text(
                                             "Prev",
                                             style: TextStyle(
-                                              color: AppColors.primary,
+                                              color: titleBarConfig.prevEnabled
+                                                  ? AppColors.primary
+                                                  : AppColors.primary
+                                                  .withValues(
+                                                  alpha: 0.6),
                                               fontWeight: FontWeight.bold,
                                               fontSize: 16,
                                             ),
@@ -171,36 +186,41 @@ class ShopListView extends BaseView<ShopListController> {
                                       /// Next Button
                                       ElevatedButton(
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: isEnableNextButton
+                                          backgroundColor: titleBarConfig
+                                              .nextEnabled
                                               ? Colors.white
                                               : Colors.white.withValues(
                                               alpha: 0.6),
                                           foregroundColor: AppColors.primary,
-                                          disabledBackgroundColor: Colors.white.withValues(alpha: 0.6),
-                                          disabledForegroundColor: AppColors.primary.withValues(alpha: 0.6),
+                                          disabledBackgroundColor: Colors.white
+                                              .withValues(alpha: 0.6),
+                                          disabledForegroundColor: AppColors
+                                              .primary
+                                              .withValues(alpha: 0.6),
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 8,
                                             vertical: 4,
                                           ),
                                           minimumSize: const Size(0, 0),
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          tapTargetSize: MaterialTapTargetSize
+                                              .shrinkWrap,
                                           elevation: 0,
                                           shadowColor: Colors.transparent,
                                           shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(8),
+                                            borderRadius: BorderRadius.circular(
+                                                8),
                                           ),
                                         ),
-                                        onPressed: isEnableNextButton
-                                            ? controller.goNext
+                                        onPressed: titleBarConfig.nextEnabled
+                                            ? controller.onGoNext
                                             : null,
                                         child: Text(
-                                          "Next",
+                                          titleBarConfig.nextBtnText,
                                           style: TextStyle(
-                                            color: isEnableNextButton
+                                            color: titleBarConfig.nextEnabled
                                                 ? AppColors.primary
                                                 : AppColors.primary.withValues(
                                                 alpha: 0.6),
-                                            // ✅ Change text color too
                                             fontWeight: FontWeight.bold,
                                             fontSize: 16,
                                           ),
@@ -229,7 +249,7 @@ class ShopListView extends BaseView<ShopListController> {
                                   alignment: Alignment.centerLeft,
                                   key: ValueKey(selectedStep.value),
                                   child: Text(
-                                    _defineDescription(selectedStep.value),
+                                    titleBarConfig.descriptionText,
                                     textAlign: TextAlign.left,
                                     style: const TextStyle(
                                       fontSize: 16,
@@ -251,15 +271,6 @@ class ShopListView extends BaseView<ShopListController> {
         );
       })
     );
-  }
-}
-
-String _defineDescription(ShopStep value) {
-  switch (value) {
-    case ShopStep.selectShop:
-      return "Choose your business type:";
-    case ShopStep.inputShopName:
-      return "Fill out your shop name:";
   }
 }
 

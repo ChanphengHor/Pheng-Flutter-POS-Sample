@@ -10,7 +10,7 @@ class DevLog {
       methodCount: 0,            // number of method calls to show
       errorMethodCount: 8,       // number of method calls if stacktrace is provided
       lineLength: 120,           // width of output
-      colors: true,              // colorful log messages
+      colors: false,              // colorful log messages
       printEmojis: false,        // no emoji
       dateTimeFormat: DateTimeFormat.dateAndTime, // include timestamp
     ),

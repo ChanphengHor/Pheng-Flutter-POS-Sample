@@ -1,7 +1,7 @@
+import 'package:flutter_pos_sample/app/modules/status/status_screen.dart';
 import 'package:get/get.dart';
 
 import '../../main_binding.dart';
-import '../../util/animation/down_top_up_animation.dart';
 import '../modules/admin/admin_binding.dart';
 import '../modules/admin/admin_view.dart';
 import '../modules/home/home_binding.dart';
@@ -16,6 +16,7 @@ import '../modules/shop_list/shop_list_binding.dart';
 import '../modules/shop_list/shop_list_view.dart';
 import '../modules/side_menu/side_menu_binding.dart';
 import '../modules/side_menu/side_menu_view.dart';
+import '../modules/status/status_binding.dart';
 import '../modules/user_register/user_register_binding.dart';
 import '../modules/user_register/user_register_view.dart';
 import '../modules/user_verify/user_verify_binding.dart';
@@ -77,6 +78,11 @@ class AppPages {
       name: _Paths.ADMIN,
       page: () => const AdminView(),
       binding: AdminBinding(),
+    ),
+    GetPage(
+      name: _Paths.STATUS,
+      page: () => StatusScreen(),
+      binding: StatusBinding(),
     ),
   ];
 }

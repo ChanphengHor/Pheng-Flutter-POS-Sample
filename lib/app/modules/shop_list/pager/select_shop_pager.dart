@@ -46,7 +46,7 @@ class SelectShopPager extends BaseView<ShopListController> {
 
           return InkWell(
             borderRadius: BorderRadius.circular(9),
-            onTap: () => controller.selectShopIndex(index),
+            onTap: () => controller.onShopItemClicked(index),
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,

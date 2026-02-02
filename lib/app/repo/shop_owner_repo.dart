@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_pos_sample/app/model/shop_owner_model.dart';
 import 'package:flutter_pos_sample/app/network/firestore_collections.dart';
@@ -10,7 +12,10 @@ class ShopOwnerRepo extends BaseRepo<ShopOwnerModel> {
   @override
   ShopOwnerModel fromFirestore(DocumentSnapshot<Object?> doc) {
     final data = convertDocumentSnap(doc);
-    return  ShopOwnerModel.fromJson(data);
+    return ShopOwnerModel.fromJson({
+      ...data,
+      'shop_id': doc.id,
+    });
   }
 
   @override
