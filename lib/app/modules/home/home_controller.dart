@@ -2,22 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pos_sample/app/core/di/controller_locator.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
 import 'package:flutter_pos_sample/app/modules/common/title_bar_state.dart';
+import 'package:flutter_pos_sample/app/modules/home/payment_dialog.dart';
 import 'package:flutter_pos_sample/app/modules/shop_list/shop_list_view.dart';
 import 'package:flutter_pos_sample/app/modules/status/status_screen.dart';
-import 'package:flutter_pos_sample/app/modules/status/status_view_config.dart';
 import 'package:flutter_pos_sample/app/network/firestore_service.dart';
-import 'package:flutter_pos_sample/app/routes/app_pages.dart';
-import 'package:flutter_pos_sample/util/dev_log.dart';
 import 'package:flutter_pos_sample/util/shared_pref.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
+import 'package:get/get_navigation/src/snackbar/snackbar.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_ticket_provider_mixin.dart';
 import 'package:get/get_state_manager/src/simple/get_state.dart';
 
+import '../../../util/dev_log.dart';
 import '../../../util/fullscreen_menu.dart';
 import '../../../util/utils.dart';
 import '../../core/di/repository_locator.dart';
+import '../../model/cart_item.dart';
+import '../../model/product.dart';
 import '../../model/shop_owner_model.dart';
 import '../side_menu/side_menu_controller.dart';
 import '../side_menu/side_menu_view.dart';
@@ -38,7 +40,17 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
   late final owerListFetched = false.obs;
   final _currentOwnerShopSelected = Rxn<ShopOwnerModel>();
 
-  void addToCart(ShopOwnerModel product) {
+
+  /// Cashier
+  final RxList<Product> products = <Product>[].obs;
+  final RxList<Product> filteredProducts = <Product>[].obs;
+  final RxList<CartItem> cartItems = <CartItem>[].obs;
+  final RxString selectedCategory = 'All'.obs;
+  final RxString searchQuery = ''.obs;
+
+  final List<String> categories = ['All', 'Food', 'Drinks', 'Snacks', 'Other'];
+
+  void addToCart2(ShopOwnerModel product) {
     shopOwnerList.add(product);
   }
 
@@ -54,13 +66,355 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
   void onInit() {
     super.onInit();
 
-
     animLoadingController = AnimationController(
       vsync: this,
       lowerBound: 0.0,
       upperBound: 1,
     );
   }
+
+  void loadProducts() {
+    // TODO: Load from Firestore
+    products.value = [
+      // Food
+      Product(
+        id: '1',
+        name: 'Burger',
+        categoryId: 'Food',
+        price: 5.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 50,
+      ),
+      Product(
+        id: '2',
+        name: 'Pizza',
+        categoryId: 'Food',
+        price: 8.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 30,
+      ),
+      Product(
+        id: '3',
+        name: 'Sandwich',
+        categoryId: 'Food',
+        price: 4.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 40,
+      ),
+      Product(
+        id: '4',
+        name: 'Hot Dog',
+        categoryId: 'Food',
+        price: 3.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 60,
+      ),
+      Product(
+        id: '5',
+        name: 'Pasta',
+        categoryId: 'Food',
+        price: 7.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 35,
+      ),
+      Product(
+        id: '6',
+        name: 'Steak',
+        categoryId: 'Food',
+        price: 12.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 20,
+      ),
+      Product(
+        id: '7',
+        name: 'Salad',
+        categoryId: 'Food',
+        price: 6.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 45,
+      ),
+      Product(
+        id: '8',
+        name: 'Fried Rice',
+        categoryId: 'Food',
+        price: 5.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 55,
+      ),
+
+      // Drinks
+      Product(
+        id: '9',
+        name: 'Coke',
+        categoryId: 'Drinks',
+        price: 1.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 100,
+      ),
+      Product(
+        id: '10',
+        name: 'Pepsi',
+        categoryId: 'Drinks',
+        price: 1.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 95,
+      ),
+      Product(
+        id: '11',
+        name: 'Sprite',
+        categoryId: 'Drinks',
+        price: 1.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 90,
+      ),
+      Product(
+        id: '12',
+        name: 'Coffee',
+        categoryId: 'Drinks',
+        price: 2.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 80,
+      ),
+      Product(
+        id: '13',
+        name: 'Tea',
+        categoryId: 'Drinks',
+        price: 2.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 75,
+      ),
+      Product(
+        id: '14',
+        name: 'Water',
+        categoryId: 'Drinks',
+        price: 0.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 200,
+      ),
+      Product(
+        id: '15',
+        name: 'Orange Juice',
+        categoryId: 'Drinks',
+        price: 3.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 70,
+      ),
+      Product(
+        id: '16',
+        name: 'Smoothie',
+        categoryId: 'Drinks',
+        price: 4.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 40,
+      ),
+      Product(
+        id: '17',
+        name: 'Milkshake',
+        categoryId: 'Drinks',
+        price: 4.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 50,
+      ),
+      Product(
+        id: '18',
+        name: 'Lemonade',
+        categoryId: 'Drinks',
+        price: 2.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 65,
+      ),
+
+      // Snacks
+      Product(
+        id: '19',
+        name: 'Chips',
+        categoryId: 'Snacks',
+        price: 1.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 120,
+      ),
+      Product(
+        id: '20',
+        name: 'Cookies',
+        categoryId: 'Snacks',
+        price: 2.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 85,
+      ),
+      Product(
+        id: '21',
+        name: 'Popcorn',
+        categoryId: 'Snacks',
+        price: 1.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 100,
+      ),
+      Product(
+        id: '22',
+        name: 'Candy Bar',
+        categoryId: 'Snacks',
+        price: 1.29,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 150,
+      ),
+      Product(
+        id: '23',
+        name: 'Nuts',
+        categoryId: 'Snacks',
+        price: 3.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 70,
+      ),
+      Product(
+        id: '24',
+        name: 'Pretzels',
+        categoryId: 'Snacks',
+        price: 1.79,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 90,
+      ),
+      Product(
+        id: '25',
+        name: 'Crackers',
+        categoryId: 'Snacks',
+        price: 2.29,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 80,
+      ),
+      Product(
+        id: '26',
+        name: 'Chocolate',
+        categoryId: 'Snacks',
+        price: 1.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 110,
+      ),
+
+      // Other
+      Product(
+        id: '27',
+        name: 'Ice Cream',
+        categoryId: 'Other',
+        price: 3.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 60,
+      ),
+      Product(
+        id: '28',
+        name: 'Cake Slice',
+        categoryId: 'Other',
+        price: 4.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 25,
+      ),
+      Product(
+        id: '29',
+        name: 'Donut',
+        categoryId: 'Other',
+        price: 1.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 95,
+      ),
+      Product(
+        id: '30',
+        name: 'Muffin',
+        categoryId: 'Other',
+        price: 2.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 70,
+      ),
+      Product(
+        id: '31',
+        name: 'Brownie',
+        categoryId: 'Other',
+        price: 2.99,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 50,
+      ),
+      Product(
+        id: '32',
+        name: 'Pie Slice',
+        categoryId: 'Other',
+        price: 3.49,
+        imageUrl: 'https://via.placeholder.com/150',
+        stock: 30,
+      ),
+    ];
+    filteredProducts.value = products;
+  }
+
+  void filterByCategory(String category) {
+    selectedCategory.value = category;
+    applyFilters();
+  }
+
+  void searchProducts(String query) {
+    searchQuery.value = query;
+    applyFilters();
+  }
+
+  void applyFilters() {
+    filteredProducts.value = products.where((product) {
+      final matchesCategory = selectedCategory.value == 'All' || product.categoryId == selectedCategory.value;
+      final matchesSearch = product.name.toLowerCase()
+          .contains(searchQuery.value.toLowerCase());
+      return matchesCategory && matchesSearch;
+    }).toList();
+  }
+
+  void addToCart(Product product) {
+    final existingIndex = cartItems.indexWhere((item) => item.product.id == product.id);
+
+    if (existingIndex != -1) {
+      if (cartItems[existingIndex].quantity < product.stock) {
+        cartItems[existingIndex].quantity++;
+        cartItems.refresh();
+      } else {
+        Get.snackbar(
+          'Out of Stock',
+          'Maximum available quantity reached',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.orange.withValues(alpha: 0.8),
+          colorText: Colors.white,
+        );
+      }
+    } else {
+      cartItems.add(CartItem(product: product));
+    }
+  }
+
+  void removeFromCart(String productId) {
+    cartItems.removeWhere((item) => item.product.id == productId);
+  }
+
+  void updateQuantity(String productId, int newQuantity) {
+    final index = cartItems.indexWhere((item) => item.product.id == productId);
+    if (index != -1) {
+      if (newQuantity <= 0) {
+        removeFromCart(productId);
+      } else if (newQuantity <= cartItems[index].product.stock) {
+        cartItems[index].quantity = newQuantity;
+        cartItems.refresh();
+      }
+    }
+  }
+
+  double get subtotal => cartItems.fold(0, (sum, item) => sum + item.totalPrice);
+  double get tax => subtotal * 0.1; // 10% tax
+  double get total => subtotal + tax;
+  int get totalItems => cartItems.fold(0, (sum, item) => sum + item.quantity);
+
+  void clearCart() {
+    cartItems.clear();
+  }
+
+  void processPayment() {
+    // TODO: Implement payment processing
+    Get.dialog(
+      PaymentDialog(total: total),
+    );
+  }
+
 
   void playAnimNotFound() {
     animLoadingController
@@ -81,7 +435,7 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
   //       .whenComplete(() => playAnimLoading());
   // }
 
-  void clearCart() {
+  void clearCart2() {
     shopOwnerList.clear();
   }
 
@@ -106,7 +460,8 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
     super.onReady();
     // configureTitleBar(TitleBarState.hidden());
 
-    final isShopExist = await checkOwnerShop();
+    loadProducts();
+    await checkOwnerShop();
     // if (!isShopExist) {
     //   alertConfirm(
     //       title: 'No shops',
