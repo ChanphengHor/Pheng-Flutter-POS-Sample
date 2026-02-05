@@ -120,7 +120,7 @@ class HomeView extends BaseView<HomeController> {
     );
   }
 
-  String _manageTitle(bool hasShop) => (hasShop) ? 'getSelectedShop' : 'Choose your business';
+  String _manageTitle(bool hasShop) => (hasShop) ? controller.currentOwnerShopSelected?.shopName??'' : 'Choose your business';
 
   List<Widget> _manageLeftTitleOptions(bool hasShop) {
     if (hasShop) {

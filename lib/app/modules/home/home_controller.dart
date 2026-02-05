@@ -1,15 +1,14 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_pos_sample/app/core/di/controller_locator.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
 import 'package:flutter_pos_sample/app/modules/common/title_bar_state.dart';
+import 'package:flutter_pos_sample/app/modules/shop_list/shop_list_view.dart';
 import 'package:flutter_pos_sample/app/modules/status/status_screen.dart';
+import 'package:flutter_pos_sample/app/modules/status/status_view_config.dart';
 import 'package:flutter_pos_sample/app/network/firestore_service.dart';
 import 'package:flutter_pos_sample/app/routes/app_pages.dart';
-import 'package:flutter_pos_sample/app/theme/app_colors.dart';
 import 'package:flutter_pos_sample/util/dev_log.dart';
-import 'package:flutter_pos_sample/util/get_dialog.dart';
+import 'package:flutter_pos_sample/util/shared_pref.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
@@ -37,10 +36,19 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
   int get itemCount => shopOwnerList.length;
   final isShowingTextNotFound = false.obs;
   late final owerListFetched = false.obs;
+  final _currentOwnerShopSelected = Rxn<ShopOwnerModel>();
 
   void addToCart(ShopOwnerModel product) {
     shopOwnerList.add(product);
   }
+
+  void setCurrentOwnerShopSelected(ShopOwnerModel shopOwnerModel) {
+    _currentOwnerShopSelected.value = shopOwnerModel;
+    SharedPref.setString(ShopOwnerModel.kSelectedShopId, shopOwnerModel.shopId);
+  }
+
+  ShopOwnerModel? get currentOwnerShopSelected => _currentOwnerShopSelected.value;
+
 
   @override
   void onInit() {
@@ -123,24 +131,17 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
   }
 
   Future<void> gotoShopList() async {
-    final result = await Get.toNamed(Routes.SHOP_LIST);
+    final result = await ShopListView.routeTo();
 
     // ✅ Check if shop was created successfully
-    if (result != null && result is Map<String, dynamic>) {
-      final success = result['success'] ?? false;
-      final config = result['config'];
+    if (result != null) {
+      // Navigate to Status Screen
+      // await Get.toNamed(Routes.STATUS, arguments: config);
+      await StatusScreen.launch(result.config);
 
-      if (success && config != null) {
-        debugPrint('Shop created successfully, navigating to Status Screen');
+      playAnimNotFound();
 
-        // Navigate to Status Screen
-        // await Get.toNamed(Routes.STATUS, arguments: config);
-        await StatusScreen.launch(config);
-
-        playAnimNotFound();
-
-        await checkOwnerShop();
-      }
+      await checkOwnerShop();
     }
   }
 
@@ -158,7 +159,13 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
     isShowingTextNotFound.value = false;
     owerListFetched.value = false;
     final shopRepo = RepositoryLocator.shopOwnerRepo;
-    final shopOwner = await shopRepo.findListBy("shop_owner_uids", ControllerLocator.userController.userInfo.uid, queryCondition: QueryCondition.arrayContains);
+    final shopOwner = await shopRepo.fetchListBy(
+        ShopOwnerModel.kOwnerUids,
+        ControllerLocator.userController.userInfo.uid,
+        queryCondition: QueryCondition.arrayContains,
+        orderBy: ShopOwnerModel.kCreatedAt,
+        descending: true
+    );
     var result = false;
     if (shopOwner != null) {
       DevLog.eWithTag("ShopOwner", "Has Shop");
@@ -172,7 +179,13 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
 
       await Future.delayed(const Duration(seconds: 1));
       shopOwnerList.addAll(shopOwner);
-      owerListFetched.value = true;
+      if (await SharedPref.containsKey(ShopOwnerModel.kSelectedShopId)) {
+        final selectedShopId = await SharedPref.getString(ShopOwnerModel.kSelectedShopId);
+        final shopOwnerModel = shopOwnerList.firstWhere((element) => element.shopId == selectedShopId);
+        setCurrentOwnerShopSelected(shopOwnerModel);
+      } else {
+        setCurrentOwnerShopSelected(shopOwnerList.first);
+      }
       result = true;
     } else {
       result = false;

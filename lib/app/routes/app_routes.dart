@@ -13,6 +13,8 @@ abstract class Routes {
   static const SHOP_LIST = _Paths.SHOP_LIST;
   static const ADMIN = _Paths.ADMIN;
   static const STATUS = _Paths.STATUS;
+  static const SHOP_OWNER = _Paths.SHOP_OWNER;
+  static const SHOP_OWNER_DETAIL = _Paths.SHOP_OWNER_DETAIL;
 }
 
 abstract class _Paths {
@@ -27,4 +29,6 @@ abstract class _Paths {
   static const SHOP_LIST = '/shop-list';
   static const ADMIN = '/admin';
   static const STATUS = '/status';
+  static const SHOP_OWNER = '/shop-owner';
+  static const SHOP_OWNER_DETAIL = '/shop-owner-detail';
 }

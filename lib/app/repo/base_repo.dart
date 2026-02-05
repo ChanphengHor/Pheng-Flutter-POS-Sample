@@ -183,6 +183,26 @@ abstract class BaseRepo<T> {
     return null;
   }
 
+  // Future<List<T>?> fetchAllFilter(String ownerUid) async {
+  //   try {
+  //     final snapshot = await FirebaseFirestore.instance
+  //         .collection(collectionName)
+  //         .where('owner_uids', arrayContains: ownerUid)
+  //         .get();
+  //
+  //     return snapshot.docs
+  //         .map((doc) => fromFirestore(doc))
+  //         .toList();
+  //   } catch (e) {
+  //     DevLog.eWithTag(
+  //       "BaseRepo",
+  //       'Failed to get documents by owner_uid: $e',
+  //     );
+  //   }
+  //   return null;
+  // }
+
+
   // Read all
   Future<List<T>?> fetchAllShortBy(String orderBy,{
     bool descending = false,
@@ -201,17 +221,20 @@ abstract class BaseRepo<T> {
   }
 
   // Update
-  Future<void> update(String id, T model) async {
+  Future<bool> update(String id, T model) async {
     try {
       await firestoreService.updateDocument(
         collectionName,
         id,
         toFirestore(model),
       );
+      return true;
     } catch (e) {
       DevLog.eWithTag("BaseRepo", 'Failed to update document: $e');
+      return false;
     }
   }
+
 
   // Update specific fields
   Future<void> updateFields(String id, Map<String, dynamic> fields) async {
@@ -259,7 +282,7 @@ abstract class BaseRepo<T> {
   }
 
   // Query where
-  Future<List<T>?> getWhere({
+  Future<List<T>?> fetchList({
     required String field,
     required dynamic value,
     int? limit,
@@ -306,7 +329,7 @@ abstract class BaseRepo<T> {
         ? value.trim()
         : value.trim().toLowerCase();
 
-    final list = await getWhere(
+    final list = await fetchList(
       field: field,
       value: normalizedValue,
       limit: 1,
@@ -317,20 +340,25 @@ abstract class BaseRepo<T> {
     return list.first;
   }
 
-  Future<List<T>?> findListBy(
+  Future<List<T>?> fetchListBy(
       String field,
-      String value, {
+      String value,
+      {
         bool caseSensitive = true,
         QueryCondition queryCondition = QueryCondition.isEqualTo,
+        String? orderBy,
+        bool descending = false,
       }) async {
     final normalizedValue = caseSensitive
         ? value.trim()
         : value.trim().toLowerCase();
 
-    final list = await getWhere(
+    final list = await fetchList(
       field: field,
       value: normalizedValue,
-      queryCondition: queryCondition
+      queryCondition: queryCondition,
+      orderBy: orderBy,
+      descending: descending
     );
 
     if (list == null || list.isEmpty) return null;

@@ -1,4 +1,3 @@
-import 'package:flutter_pos_sample/app/modules/status/status_screen.dart';
 import 'package:get/get.dart';
 
 import '../../main_binding.dart';
@@ -14,9 +13,14 @@ import '../modules/setting/setting_binding.dart';
 import '../modules/setting/setting_view.dart';
 import '../modules/shop_list/shop_list_binding.dart';
 import '../modules/shop_list/shop_list_view.dart';
+import '../modules/shop_owner/shop_owner_binding.dart';
+import '../modules/shop_owner/shop_owner_view.dart';
+import '../modules/shop_owner_detail/shop_owner_detail_binding.dart';
+import '../modules/shop_owner_detail/shop_owner_detail_view.dart';
 import '../modules/side_menu/side_menu_binding.dart';
 import '../modules/side_menu/side_menu_view.dart';
 import '../modules/status/status_binding.dart';
+import '../modules/status/status_screen.dart';
 import '../modules/user_register/user_register_binding.dart';
 import '../modules/user_register/user_register_view.dart';
 import '../modules/user_verify/user_verify_binding.dart';
@@ -82,7 +86,19 @@ class AppPages {
     GetPage(
       name: _Paths.STATUS,
       page: () => StatusScreen(),
+      transition: Transition.downToUp, // “slide up”
+      fullscreenDialog: true, // <-- key: Home won't do the weird push animation
       binding: StatusBinding(),
+    ),
+    GetPage(
+      name: _Paths.SHOP_OWNER,
+      page: () => const ShopOwnerView(),
+      binding: ShopOwnerBinding(),
+    ),
+    GetPage(
+      name: _Paths.SHOP_OWNER_DETAIL,
+      page: () => const ShopOwnerDetailView(),
+      binding: ShopOwnerDetailBinding(),
     ),
   ];
 }

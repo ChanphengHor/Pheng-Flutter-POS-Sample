@@ -293,13 +293,26 @@ class ShopListController extends BaseController {
       await Future.delayed(const Duration(milliseconds: 300));
 
       final createShopOwnerId = RepositoryLocator.shopOwnerRepo.newDocId();
+
+      final List<ShopOwnerRole> ownerRole = [
+        ShopOwnerRole(
+            ownerUid: ControllerLocator.userController.userInfo.uid,
+            ownerRole: "admin"
+        ),
+        ShopOwnerRole(
+            ownerUid: "sssssss",
+            ownerRole: "staff"
+        )
+      ];
+
+      final List<String> ownerUids = ownerRole.map((e) => e.ownerUid).toList();
+
       ShopOwnerModel shopOwnerModel = ShopOwnerModel(
         shopId: createShopOwnerId,
         shopName: shopName.value,
         shopIcon: selectedShop.value?.shopIcon??'',
-        shopOwnerUIds: [
-          ControllerLocator.userController.userInfo.uid
-        ],
+        ownerRoles: ownerRole,
+        ownerUids: ownerUids,
         createdAt: Timestamp.now(),
       );
 
@@ -318,8 +331,14 @@ class ShopListController extends BaseController {
         );
       } else {
         statusConfig.value = statusConfig.value.copyWith(
-          message: 'Oops!\nSomething went wrong!',
-          isError: true,
+            message: 'Oops!\nSomething went wrong!',
+            isError: true,
+            button: StatusViewButton(
+                text: 'Go to shop list',
+                onPressed: () {
+                  Get.back(result: true);
+                }
+            )
         );
       }
 

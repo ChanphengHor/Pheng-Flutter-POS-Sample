@@ -5,6 +5,8 @@ import 'package:flutter_pos_sample/app/model/shop_owner_model.dart';
 import 'package:flutter_pos_sample/app/network/firestore_collections.dart';
 import 'package:flutter_pos_sample/app/repo/base_repo.dart';
 
+import '../../util/dev_log.dart';
+
 class ShopOwnerRepo extends BaseRepo<ShopOwnerModel> {
   @override
   String get collectionName => FirestoreCollections.collectionShopOwner;
@@ -20,7 +22,14 @@ class ShopOwnerRepo extends BaseRepo<ShopOwnerModel> {
 
   @override
   Map<String, dynamic> toFirestore(ShopOwnerModel model) {
-    return model.toJson();
+    final json = model.toJson();
+    DevLog.dWithTag('toFirestore', json.toString());
+
+    // Convert ShopOwnerInfo objects to maps
+
+    return json;
   }
+
+
 
 }

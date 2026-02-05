@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pos_sample/app/controllers/theme_controller.dart';
+import 'package:flutter_pos_sample/app/modules/common/toast/toast_config.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/titlebar_controller.dart';
@@ -19,9 +22,21 @@ abstract class BaseController extends GetxController {
     statusBarBrightness: Brightness.dark,
   );
 
+  /// Common Toast
+  Timer? _toastTimer;
+  Rx<ToastConfig> toastConfig = const ToastConfig().obs;
+
   void setStatusBarTheme(SystemUiOverlayStyle style) {
     _style = style;
     applyStatusBarTheme();
+  }
+
+  void showToast(ToastConfig toastConfig, {Duration duration = const Duration(seconds: 3)}) {
+    _toastTimer?.cancel();
+    this.toastConfig.value = toastConfig;
+    _toastTimer = Timer(duration, () {
+      this.toastConfig.value = const ToastConfig(isShow: false);
+    });
   }
 
   void setSafeAreaColor(Color color) {
@@ -82,6 +97,12 @@ abstract class BaseController extends GetxController {
       message,
       snackPosition: SnackPosition.BOTTOM,
     );
+  }
+
+  @override
+  void dispose() {
+    _toastTimer?.cancel();
+    super.dispose();
   }
 
 }

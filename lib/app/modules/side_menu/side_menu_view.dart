@@ -17,19 +17,61 @@ class SideMenuView extends BaseView<SideMenuController> {
       backgroundColor: AppColors.primary,
       body: Column(
         children: [
-          Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: IconButton(
-                  icon: Icon(Icons.close, color: Colors.white),
-                  onPressed: () => {
-                    Get.back()
+
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: Row(
+              children: [
+                const SizedBox(width: 12),
+
+                InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () {
+                    controller.gotoShopOwner();
                   },
-                  padding: EdgeInsets.zero,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: Colors.white,
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Text(
+                          'Shop Name',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              )
+
+                const Spacer(), // pushes close button to the right
+
+                IconButton(
+                  icon: const Icon(Icons.close, color: Colors.white),
+                  onPressed: Get.back,
+                ),
+              ],
+            ),
           ),
+
+          SizedBox(height: 24,),
 
           Center(
             child: CachedNetworkImage(

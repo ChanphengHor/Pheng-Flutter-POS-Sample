@@ -24,6 +24,7 @@ abstract class BaseView<T extends BaseController> extends GetView<T> {
       onResume: onResume,
       child: Obx(() => CommonView(
         loading: controller.isShowLoadingDialog.value,
+        toastConfig: controller.toastConfig.value,
         child: buildPage(context),
       )),
     );

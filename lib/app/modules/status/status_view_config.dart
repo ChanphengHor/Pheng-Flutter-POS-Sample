@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/app_colors.dart';
+
 class StatusViewConfig {
   final String message;
   final Color messageColor;
@@ -13,8 +15,8 @@ class StatusViewConfig {
   const StatusViewConfig({
     this.message = '',
     this.isError = false,
-    this.layoutBgColor = Colors.white,
-    this.messageColor = Colors.black,
+    this.layoutBgColor = AppColors.primary,
+    this.messageColor = Colors.white,
     this.dismissable = false,
     this.button,
   });

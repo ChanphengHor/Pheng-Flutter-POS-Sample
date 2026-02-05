@@ -5,7 +5,9 @@ import 'package:flutter_pos_sample/app/modules/shop_list/pager/input_shop_name_p
 import 'package:flutter_pos_sample/app/modules/shop_list/pager/select_shop_pager.dart';
 import 'package:get/get.dart';
 
+import '../../routes/app_pages.dart';
 import '../../theme/app_colors.dart';
+import '../status/status_view_config.dart';
 import 'shop_list_controller.dart';
 
 class ShopListView extends BaseView<ShopListController> {
@@ -272,6 +274,20 @@ class ShopListView extends BaseView<ShopListController> {
       })
     );
   }
+
+
+
+  static Future<({bool success, StatusViewConfig config})?> routeTo() async {
+    final result = await Get.toNamed(Routes.SHOP_LIST);
+
+    if (result is! Map<String, dynamic>) return null;
+
+    return (
+      success: result['success'] == true,
+      config: result['config'] as StatusViewConfig,
+    );
+  }
+
 }
 
 

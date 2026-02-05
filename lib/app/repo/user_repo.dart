@@ -29,7 +29,7 @@ class UserRepo extends BaseRepo<UserModel> {
   // Add custom methods specific to User
   Future<UserModel?> getUserByEmail(String email) async {
     try {
-      final users = await getWhere(field: 'email', value: email);
+      final users = await fetchList(field: 'email', value: email);
       if (users != null) {
         return users.isNotEmpty ? users.first : null;
       }
@@ -41,7 +41,7 @@ class UserRepo extends BaseRepo<UserModel> {
 
   Future<bool> userExistsByEmail(String email) async {
     try {
-      final users = await getWhere(field: 'email', value: email);
+      final users = await fetchList(field: 'email', value: email);
       return users != null && users.isNotEmpty;
     } catch (e) {
       return false;
@@ -57,7 +57,7 @@ class UserRepo extends BaseRepo<UserModel> {
   // Custom query methods
   Future<List<UserModel>?> getActiveUsers() async {
     try {
-      return await getWhere(field: 'isActive', value: true);
+      return await fetchList(field: 'isActive', value: true);
     } catch (e) {
       DevLog.e('Failed to get active users: $e');
     }
@@ -66,7 +66,7 @@ class UserRepo extends BaseRepo<UserModel> {
 
   Future<List<UserModel>?> getUsersByRole(String role) async {
     try {
-      return await getWhere(field: 'role', value: role);
+      return await fetchList(field: 'role', value: role);
     } catch (e) {
       DevLog.e('Failed to get users by role: $e');
     }

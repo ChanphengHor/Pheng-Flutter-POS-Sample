@@ -17,6 +17,7 @@ import '../../controllers/user_controller.dart';
 import '../../core/const/app_const.dart';
 import '../../routes/app_pages.dart';
 import '../common/title_bar_state.dart';
+import '../status/status_screen.dart';
 
 class SideMenuController extends BaseController {
   final RxBool isOnline = false.obs;
@@ -53,6 +54,18 @@ class SideMenuController extends BaseController {
     _connSub?.cancel();
     _netSub?.cancel();
     super.onClose();
+  }
+
+  Future<void> gotoShopOwner() async {
+    final result = await Get.toNamed(Routes.SHOP_OWNER);
+
+    if (result != null && result is Map<String, dynamic>) {
+      final success = result['success'] ?? false;
+      final config = result['config'];
+
+      if (success && config != null) {
+      }
+    }
   }
 
   Future<void> onTapSignOut() async {

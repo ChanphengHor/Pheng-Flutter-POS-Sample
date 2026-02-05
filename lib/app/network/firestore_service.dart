@@ -94,49 +94,61 @@ class FirestoreService extends GetxService {
 
   // Get collection with query
   Future<QuerySnapshot<Map<String, dynamic>>> getCollectionWhere(
-      String collection, {
-        required String field,
-        required dynamic value,
-        QueryCondition queryCondition = QueryCondition.isEqualTo, // NEW
-        int? limit,
-        String? orderBy,
-        bool descending = false,
-      }) {
-    Query<Map<String, dynamic>> query =
-    _firestore.collection(collection);
+  String collection, {
+  required String field,
+  required dynamic value,
+  QueryCondition queryCondition = QueryCondition.isEqualTo,
+  int? limit,
+  String? orderBy,
+  bool descending = false,
+}) async {
+  Query<Map<String, dynamic>> query = _firestore.collection(collection);
 
-    switch (queryCondition) {
-      case QueryCondition.isEqualTo:
-        query = query.where(field, isEqualTo: value);
-        break;
-
-      case QueryCondition.arrayContains:
-        query = query.where(field, arrayContains: value);
-        break;
-
-      case QueryCondition.arrayContainsAny:
-        query = query.where(field, arrayContainsAny: value as List);
-        break;
-
-      case QueryCondition.whereIn:
-        query = query.where(field, whereIn: value as List);
-        break;
-
-      case QueryCondition.isNull:
-        query = query.where(field, isNull: true);
-        break;
-    }
-
-    if (orderBy != null) {
-      query = query.orderBy(orderBy, descending: descending);
-    }
-
-    if (limit != null) {
-      query = query.limit(limit);
-    }
-
-    return query.get();
+  switch (queryCondition) {
+    case QueryCondition.isEqualTo:
+      query = query.where(field, isEqualTo: value);
+      break;
+    case QueryCondition.arrayContains:
+      query = query.where(field, arrayContains: value);
+      break;
+    case QueryCondition.arrayContainsAny:
+      query = query.where(field, arrayContainsAny: value as List);
+      break;
+    case QueryCondition.whereIn:
+      query = query.where(field, whereIn: value as List);
+      break;
+    case QueryCondition.isNull:
+      query = query.where(field, isNull: true);
+      break;
   }
+
+  if (orderBy != null) {
+    query = query.orderBy(orderBy, descending: descending);
+  }
+
+  if (limit != null) {
+    query = query.limit(limit);
+  }
+
+  try {
+    return await query.get();
+  } on FirebaseException catch (e) {
+    if (e.code == 'failed-precondition') {
+      throw FirebaseException(
+        plugin: e.plugin,
+        code: e.code,
+        message:
+            'Missing Firestore composite index.\n'
+            'Collection: $collection\n'
+            'Where: $field ($queryCondition) = $value\n'
+            'OrderBy: $orderBy, descending: $descending\n'
+            'Fix: Create the required composite index in Firebase Console.',
+      );
+    }
+    rethrow;
+  }
+}
+
 
   // Stream single document
   Stream<DocumentSnapshot<Map<String, dynamic>>> streamDocument(
