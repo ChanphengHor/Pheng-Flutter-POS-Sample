@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_pos_sample/app/core/di/controller_locator.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
 import 'package:flutter_pos_sample/app/modules/common/title_bar_state.dart';
@@ -47,6 +48,9 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
   final RxList<CartItem> cartItems = <CartItem>[].obs;
   final RxString selectedCategory = 'All'.obs;
   final RxString searchQuery = ''.obs;
+  final pressedProductId = RxnString(); // null = none pressed
+  final fabKey = GlobalKey();
+  final fabBounceTick = 0.obs;
 
   final List<String> categories = ['All', 'Food', 'Drinks', 'Snacks', 'Other'];
 
@@ -61,6 +65,23 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
 
   ShopOwnerModel? get currentOwnerShopSelected => _currentOwnerShopSelected.value;
 
+
+  void triggerFabBounce() {
+    fabBounceTick.value++;
+  }
+  void tapProduct(Product product) {
+    pressedProductId.value = product.id;
+
+    addToCart(product);
+    HapticFeedback.lightImpact();
+
+    Future.delayed(const Duration(milliseconds: 100), () {
+      // reset only if still same product
+      if (pressedProductId.value == product.id) {
+        pressedProductId.value = null;
+      }
+    });
+  }
 
   @override
   void onInit() {

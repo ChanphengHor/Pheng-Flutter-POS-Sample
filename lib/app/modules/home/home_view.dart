@@ -11,6 +11,7 @@ import '../../model/cart_item.dart';
 import '../../model/product.dart';
 import '../common/title_bar.dart';
 import '../side_menu/side_menu_controller.dart';
+import 'flying_product_widget.dart';
 import 'home_controller.dart';
 
 class HomeView extends BaseView<HomeController> {
@@ -123,17 +124,39 @@ class HomeView extends BaseView<HomeController> {
       floatingActionButton: Obx(() {
         if (controller.cartItems.isEmpty) return const SizedBox.shrink();
 
-        return FloatingActionButton.extended(
-          onPressed: () => _showCartBottomSheet(context, controller),
-          backgroundColor: const Color(0xFF6C63FF),
-          icon: const Icon(Icons.shopping_cart, color: Colors.white),
-          label: Obx(() => Text(
-            '${controller.totalItems}',
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+        // Rebuild the bounce animation each time tick changes
+        final tick = controller.fabBounceTick.value;
+
+        return TweenAnimationBuilder<double>(
+          key: ValueKey('fab_bounce_$tick'),
+          tween: Tween(begin: 1.0, end: 1.0),
+          duration: const Duration(milliseconds: 380),
+          curve: Curves.elasticOut,
+          builder: (context, value, child) {
+            // When elasticOut runs, it overshoots naturally if begin < end.
+            // So we start slightly smaller by using a separate tween trick:
+            return Transform.scale(
+              scale: value,
+              child: child,
+            );
+          },
+          // child is the actual FAB
+          child: Transform.scale(
+            scale: 0.92, // start point for the elastic bounce
+            child: FloatingActionButton.extended(
+              key: controller.fabKey,
+              onPressed: () => _showCartBottomSheet(context, controller),
+              backgroundColor: const Color(0xFF6C63FF),
+              icon: const Icon(Icons.shopping_cart, color: Colors.white),
+              label: Text(
+                '${controller.totalItems}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
-          )),
+          ),
         );
       }),
     );
@@ -489,97 +512,176 @@ class HomeView extends BaseView<HomeController> {
   }
 
   Widget _buildProductCard(Product product, HomeController controller) {
-    return GestureDetector(
-      onTap: () {
-        controller.addToCart(product);
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Product Image
-            Expanded(
-              flex: 3, // ← Add flex to control proportion
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.fastfood,
-                    size: 48,
-                    color: Colors.grey[400],
-                  ),
-                ),
-              ),
-            ),
+    return Obx(() {
+      final isPressed = controller.pressedProductId.value == product.id;
 
-            // Product Info - Use fixed height instead of flexible
-            Container(
-              padding: const EdgeInsets.all(10), // ← Reduced from 12
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min, // ← Add this
-                children: [
-                  Text(
-                    product.name,
-                    style: const TextStyle(
-                      fontSize: 13, // ← Reduced from 14
-                      fontWeight: FontWeight.bold,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '\$${product.price.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          fontSize: 15, // ← Reduced from 16
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF6C63FF),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: product.stock > 0
-                              ? Colors.green.withValues(alpha: 0.1)
-                              : Colors.red.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          '${product.stock}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: product.stock > 0 ? Colors.green : Colors.red,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+      return GestureDetector(
+        onTapDown: (details) {
+          // We'll use the widget renderBox for exact position
+        },
+        onTap: () {
+          // We'll do everything here with renderBox
+        },
+        child: AnimatedScale(
+          scale: isPressed ? 0.9 : 1.0,
+          duration: const Duration(milliseconds: 100),
+          curve: Curves.easeOut,
+          child: Builder(
+            builder: (cardContext) {
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  // 1) Start rect (product card)
+                  final cardBox = cardContext.findRenderObject() as RenderBox?;
+                  if (cardBox == null) return;
+                  final startPos = cardBox.localToGlobal(Offset.zero);
+                  final startSize = cardBox.size;
+
+                  // 2) End position (FAB)
+                  final fabBox = controller.fabKey.currentContext?.findRenderObject() as RenderBox?;
+                  final endPos = fabBox != null
+                      ? fabBox.localToGlobal(fabBox.size.center(Offset.zero))
+                      : Offset(
+                    MediaQuery.of(cardContext).size.width - 60,
+                    MediaQuery.of(cardContext).size.height - 120,
+                  );
+
+                  // 3) Show flying overlay FIRST (so user sees it immediately)
+                  _showFlyingProductAnimation(
+                    context: cardContext,
+                    product: product,
+                    startPosition: startPos,
+                    startSize: startSize,
+                    endPosition: endPos,
+                  );
+
+                  // 4) Normal actions (press anim + add to cart + haptics)
+                  controller.tapProduct(product);
+                },
+                child: _productCardUi(product), // extract your UI into a method
+              );
+            },
+          ),
+        ),
+      );
+    });
+  }
+
+  Widget _productCardUi(Product product) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 3,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(12),
+                ),
+              ),
+              child: Center(
+                child: Icon(
+                  Icons.fastfood,
+                  size: 48,
+                  color: Colors.grey[400],
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+          Container(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  product.name,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '\$${product.price.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF6C63FF),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: product.stock > 0
+                            ? Colors.green.withValues(alpha: 0.1)
+                            : Colors.red.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        '${product.stock}',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: product.stock > 0 ? Colors.green : Colors.red,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+
+  // Add this method to show flying animation
+  void _showFlyingProductAnimation({
+    required BuildContext context,
+    required Product product,
+    required Offset startPosition,
+    required Size startSize,
+    required Offset endPosition,
+  }) {
+    final overlay = Overlay.of(context, rootOverlay: true);
+
+    late OverlayEntry entry;
+
+    entry = OverlayEntry(
+      builder: (_) => FlyingProductWidget(
+        product: product,
+        startPosition: startPosition,
+        startSize: startSize,
+        endPosition: endPosition,
+        onComplete: () {
+          entry.remove();
+          controller.triggerFabBounce(); // ✅ bounce on landing
+        },
+      ),
+    );
+
+    overlay.insert(entry);
   }
 
   Widget _buildCartItem(CartItem item, HomeController controller) {
