@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pos_sample/app/core/di/controller_locator.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
@@ -22,8 +23,11 @@ import '../../core/di/repository_locator.dart';
 import '../../model/cart_item.dart';
 import '../../model/product.dart';
 import '../../model/shop_owner_model.dart';
+import '../../theme/app_colors.dart';
 import '../side_menu/side_menu_controller.dart';
 import '../side_menu/side_menu_view.dart';
+import 'order/items/checkout_step.dart';
+import 'order/order_cart_screen.dart';
 
 class HomeController extends BaseController with GetSingleTickerProviderStateMixin {
 
@@ -42,20 +46,45 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
   final _currentOwnerShopSelected = Rxn<ShopOwnerModel>();
 
 
+  /// UI States
+  final isSearchEnabled = false.obs;
+
   /// Cashier
   final RxList<Product> products = <Product>[].obs;
   final RxList<Product> filteredProducts = <Product>[].obs;
   final RxList<CartItem> cartItems = <CartItem>[].obs;
+  final isCartWidgetAnimated = false.obs;
   final RxString selectedCategory = 'All'.obs;
   final RxString searchQuery = ''.obs;
-  final pressedProductId = RxnString(); // null = none pressed
+  final TextEditingController searchController = TextEditingController();
+  final searchFocusNode = FocusNode();
+  final pressedProductId = RxnString();
   final fabKey = GlobalKey();
   final fabBounceTick = 0.obs;
+  final Rx<CheckoutStep> checkoutStep = CheckoutStep.cart.obs;
 
-  final List<String> categories = ['All', 'Food', 'Drinks', 'Snacks', 'Other'];
+  final List<String> categories = ['All', 'Food', 'Drinks', 'Snacks', 'Other', 'Foods', 'Drinsks', 'Snacsks', 'Othser'];
+  final ScrollController catScrollCtrl = ScrollController();
+  final GlobalKey catRowKey = GlobalKey();
+  late final List<GlobalKey> categoryKeys;
+
+  void initCategoryKeys(List<String> categories) {
+    categoryKeys = List.generate(categories.length, (_) => GlobalKey());
+  }
 
   void addToCart2(ShopOwnerModel product) {
     shopOwnerList.add(product);
+  }
+
+  void toggleSearchBar() {
+    isSearchEnabled.value = !isSearchEnabled.value;
+    if (isSearchEnabled.value) {
+      searchFocusNode.requestFocus();
+    } else {
+      searchFocusNode.unfocus();
+      searchController.clear();
+      searchProducts('');
+    }
   }
 
   void setCurrentOwnerShopSelected(ShopOwnerModel shopOwnerModel) {
@@ -69,6 +98,7 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
   void triggerFabBounce() {
     fabBounceTick.value++;
   }
+
   void tapProduct(Product product) {
     pressedProductId.value = product.id;
 
@@ -92,6 +122,7 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
       lowerBound: 0.0,
       upperBound: 1,
     );
+    initCategoryKeys(categories);
   }
 
   void loadProducts() {
@@ -100,10 +131,10 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
       // Food
       Product(
         id: '1',
-        name: 'Burger',
+        name: 'BurgerBurgerBurgerBurger',
         categoryId: 'Food',
         price: 5.99,
-        imageUrl: 'https://via.placeholder.com/150',
+        imageUrl: 'https://i0.wp.com/cdn-prod.medicalnewstoday.com/content/images/articles/272/272782/oranges-in-a-box.jpg?w=1155&h=1444',
         stock: 50,
       ),
       Product(
@@ -111,7 +142,7 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
         name: 'Pizza',
         categoryId: 'Food',
         price: 8.99,
-        imageUrl: 'https://via.placeholder.com/150',
+        imageUrl: 'https://res.cloudinary.com/dfutpnnyx/image/upload/v1768352681/cafe_sb6hab.png',
         stock: 30,
       ),
       Product(
@@ -119,7 +150,7 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
         name: 'Sandwich',
         categoryId: 'Food',
         price: 4.99,
-        imageUrl: 'https://via.placeholder.com/150',
+        imageUrl: 'https://res.cloudinary.com/dfutpnnyx/image/upload/v1768352683/mart_idved1.png',
         stock: 40,
       ),
       Product(
@@ -369,6 +400,38 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
     applyFilters();
   }
 
+  void scrollChipToCenter(int index) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!catScrollCtrl.hasClients) return;
+
+      // Get the thing we need to measure
+      final ctx = categoryKeys[index].currentContext;
+      if (ctx == null) return;
+
+      // Convert widgets into measurable boxes
+      // RenderBox is Flutter’s “real size + position” object.
+      /// how wide is the chip?
+      /// where is it on screen?
+      /// how wide is the viewport?
+      final renderObject = ctx.findRenderObject();
+      if (renderObject == null) return;
+
+      final viewport = RenderAbstractViewport.of(renderObject);
+
+      final reveal = viewport.getOffsetToReveal(renderObject, 0.5); // center
+      final min = catScrollCtrl.position.minScrollExtent;
+      final max = catScrollCtrl.position.maxScrollExtent;
+
+      final target = reveal.offset.clamp(min, max).toDouble();
+
+      catScrollCtrl.animateTo(
+        target,
+        duration: const Duration(milliseconds: 100),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
   void searchProducts(String query) {
     searchQuery.value = query;
     applyFilters();
@@ -436,6 +499,33 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
     );
   }
 
+  Future<void> goNextStep() async {
+    setLoading(true);
+    await Future.delayed(const Duration(milliseconds: 500));
+    setLoading(false);
+    checkoutStep.value = switch (checkoutStep.value) {
+      CheckoutStep.cart => CheckoutStep.selectPayment,
+      CheckoutStep.selectPayment => CheckoutStep.confirm,
+      CheckoutStep.confirm => CheckoutStep.confirm,
+    };
+  }
+
+  void goPreviousStep() {
+    checkoutStep.value = switch (checkoutStep.value) {
+      CheckoutStep.confirm => CheckoutStep.selectPayment,
+      CheckoutStep.selectPayment => CheckoutStep.cart,
+      CheckoutStep.cart => CheckoutStep.cart,
+    };
+  }
+
+  void resetCheckout() {
+    checkoutStep.value = CheckoutStep.cart;
+  }
+
+  void startCheckout() {
+    resetCheckout();
+    OrderCartScreen.show(Get.context!);
+  }
 
   void playAnimNotFound() {
     animLoadingController
@@ -481,6 +571,7 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
     super.onReady();
     // configureTitleBar(TitleBarState.hidden());
 
+    setSafeAreaColor(AppColors.backgroundColor);
     loadProducts();
     await checkOwnerShop();
     // if (!isShopExist) {

@@ -101,24 +101,28 @@ class ShopOwnerDetailView extends BaseView<ShopOwnerDetailController> {
               child: !controller.isEditing.value
                   ? SizedBox(
                 key: const ValueKey('edit'),
-                width: 36,
-                height: 36,
+                width: 32,
+                height: 32,
                 child: Material(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
                   clipBehavior: Clip.antiAlias,
-                  child: IconButton(
-                    onPressed: () => controller.setEditing(true),
-                    icon: const Icon(Icons.edit, color: AppColors.primary),
-                    iconSize: 24,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => controller.setEditing(true),
+                    child: const Center(
+                      child: Icon(
+                        Icons.edit,
+                        color: AppColors.primary,
+                        size: 24,
+                      ),
+                    ),
                   ),
                 ),
               )
                   : SizedBox(
                 key: const ValueKey('done'),
-                height: 36, // 🔑 match height so AppBar doesn’t jump
+                height: 32, // 🔑 match height so AppBar doesn’t jump
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,

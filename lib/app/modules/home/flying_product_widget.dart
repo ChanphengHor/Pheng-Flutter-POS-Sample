@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../model/product.dart';
 
@@ -79,69 +80,96 @@ class _FlyingProductWidgetState extends State<FlyingProductWidget>
     // Flying visual size (start size -> smaller)
     final startW = (widget.startSize.width * 0.55).clamp(22.0, 64.0);
 
-    return IgnorePointer(
-      ignoring: true,
-      child: AnimatedBuilder(
-        animation: _t,
-        builder: (context, _) {
-          final t = _t.value;
+    return Positioned.fill(
+      child: IgnorePointer(
+        ignoring: true,
+        child: AnimatedBuilder(
+          animation: _t,
+          builder: (context, _) {
+            final t = _t.value;
 
-          final pos = _quadraticBezier(p0, p1, p2, t);
+            final pos = _quadraticBezier(p0, p1, p2, t);
 
-          // Shrink during flight
-          final scale = lerpDouble(1.0, 0.35, Curves.easeIn.transform(t))!;
+            // Shrink during flight
+            final scale = lerpDouble(1.0, 0.35, Curves.easeIn.transform(t))!;
 
-          // Fade out near the end
-          final opacity = (t < 0.75)
-              ? 1.0
-              : lerpDouble(1.0, 0.0, (t - 0.75) / 0.25)!;
+            // Fade out near the end
+            final opacity = (t < 0.75)
+                ? 1.0
+                : lerpDouble(1.0, 0.0, (t - 0.75) / 0.25)!;
 
-          // A tiny “pop” at start feels snappy
-          final pop = (t < 0.12)
-              ? lerpDouble(0.92, 1.02, t / 0.12)!
-              : 1.0;
+            // A tiny “pop” at start feels snappy
+            final pop = (t < 0.12)
+                ? lerpDouble(0.92, 1.02, t / 0.12)!
+                : 1.0;
 
-          final size = startW;
+            final size = startW;
 
-          return Stack(
-            children: [
-              Positioned(
-                left: pos.dx - size / 2,
-                top: pos.dy - size / 2,
-                child: Opacity(
-                  opacity: opacity,
-                  child: Transform.scale(
-                    scale: scale * pop,
-                    child: widget.child ??
-                        _defaultFlyingBubble(size: size),
+            return Stack(
+              fit: StackFit.expand, // ✅ bounded
+              children: [
+                Positioned(
+                  left: pos.dx - size / 2,
+                  top: pos.dy - size / 2,
+                  width: size,        // ✅ give it a size
+                  height: size,       // ✅ give it a size
+                  child: Opacity(
+                    opacity: opacity,
+                    child: Transform.scale(
+                      scale: scale * pop,
+                      child: widget.child ??
+                          _defaultFlyingBubble(widget.product, size: size),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _defaultFlyingBubble({required double size}) {
+  Widget _defaultFlyingBubble(Product product, {required double size}) {
     return Material(
       color: Colors.transparent,
       elevation: 6,
-      borderRadius: BorderRadius.circular(999),
+      shape: const CircleBorder(),
       child: Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(999),
+          shape: BoxShape.circle, // ✅ real circle
           border: Border.all(color: Colors.black.withOpacity(0.06)),
         ),
-        alignment: Alignment.center,
-        child: Icon(
-          Icons.fastfood,
-          size: size * 0.55,
-          color: Colors.grey[700],
+        child: ClipOval( // ✅ actually clips the image
+          child: CachedNetworkImage(
+            imageUrl: product.imageUrl,
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            httpHeaders: const {
+              'User-Agent': 'Mozilla/5.0',
+              'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+            },
+            placeholder: (context, url) => const Center(
+              child: Icon(
+                Icons.fastfood,
+                size: 24, // smaller for bubble
+                color: Colors.grey,
+              ),
+            ),
+            errorWidget: (context, url, error) {
+              debugPrint('Image error: $error');
+              return const Center(
+                child: Icon(
+                  Icons.fastfood,
+                  size: 24,
+                  color: Colors.grey,
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

@@ -1,4 +1,6 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pos_sample/app/modules/base/base_view.dart';
 import 'package:flutter_pos_sample/app/modules/side_menu/side_menu_view.dart';
@@ -10,6 +12,7 @@ import '../../controllers/user_controller.dart';
 import '../../model/cart_item.dart';
 import '../../model/product.dart';
 import '../common/title_bar.dart';
+import '../shop_list/pager/select_shop_pager.dart';
 import '../side_menu/side_menu_controller.dart';
 import 'flying_product_widget.dart';
 import 'home_controller.dart';
@@ -65,20 +68,7 @@ class HomeView extends BaseView<HomeController> {
         color: AppColors.backgroundColor,
         child: Column(
           children: [
-            Obx(() {
-              final hasShop = controller.shopOwnerList.isNotEmpty;
-              return TitleBar(
-                title: _manageTitle(hasShop),
-                showBackButton: false,
-                showXButton: false,
-                centerTitle: false,
-                titleOptions: [
-                  TitleOptions.left(
-                    _manageLeftTitleOptions(!hasShop),
-                  )
-                ],
-              );
-            }),
+            _titleBarSearchBar(),
 
             Expanded(
               child: Obx(() {
@@ -120,393 +110,277 @@ class HomeView extends BaseView<HomeController> {
           ],
         ),
       ),
-      bottomNavigationBar: _buildCartBottomBar(controller, context),
-      floatingActionButton: Obx(() {
-        if (controller.cartItems.isEmpty) return const SizedBox.shrink();
-
-        // Rebuild the bounce animation each time tick changes
-        final tick = controller.fabBounceTick.value;
-
-        return TweenAnimationBuilder<double>(
-          key: ValueKey('fab_bounce_$tick'),
-          tween: Tween(begin: 1.0, end: 1.0),
-          duration: const Duration(milliseconds: 380),
-          curve: Curves.elasticOut,
-          builder: (context, value, child) {
-            // When elasticOut runs, it overshoots naturally if begin < end.
-            // So we start slightly smaller by using a separate tween trick:
-            return Transform.scale(
-              scale: value,
-              child: child,
-            );
-          },
-          // child is the actual FAB
-          child: Transform.scale(
-            scale: 0.92, // start point for the elastic bounce
-            child: FloatingActionButton.extended(
-              key: controller.fabKey,
-              onPressed: () => _showCartBottomSheet(context, controller),
-              backgroundColor: const Color(0xFF6C63FF),
-              icon: const Icon(Icons.shopping_cart, color: Colors.white),
-              label: Text(
-                '${controller.totalItems}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-        );
-      }),
+      // bottomNavigationBar: _buildCartBottomBar(controller, context),
+//       floatingActionButton: Obx(() {
+//         if (controller.cartItems.isEmpty) return const SizedBox.shrink();
+//
+//         // Rebuild the bounce animation each time tick changes
+//         final tick = controller.fabBounceTick.value;
+//
+//         return TweenAnimationBuilder<double>(
+//           key: ValueKey('fab_bounce_$tick'),
+//           tween: Tween(begin: 1.0, end: 1.0),
+//           duration: const Duration(milliseconds: 380),
+//           curve: Curves.elasticOut,
+//           builder: (context, value, child) {
+//             // When elasticOut runs, it overshoots naturally if begin < end.
+//             // So we start slightly smaller by using a separate tween trick:
+//             return Transform.scale(
+//               scale: value,
+//               child: child,
+//             );
+//           },
+//           // child is the actual FAB
+//           child: Transform.scale(
+//             scale: 0.92, // start point for the elastic bounce
+//             child: FloatingActionButton.extended(
+//               key: controller.fabKey,
+//               onPressed: () => _showCartBottomSheet(context, controller),
+//               backgroundColor: AppColors.primary,
+//               icon: const Icon(Icons.shopping_cart, color: Colors.white),
+//               label: Text(
+//                 '${controller.totalItems}',
+//                 style: const TextStyle(
+//                   color: Colors.white,
+//                   fontWeight: FontWeight.bold,
+//                 ),
+//               ),
+//             ),
+//           ),
+//         );
+//       }),
+// // Custom location with offset
+//       floatingActionButtonLocation: FloatingActionButtonLocation.centerTop,
     );
   }
 
-  String _manageTitle(bool hasShop) => (hasShop) ? controller.currentOwnerShopSelected?.shopName??'' : 'Choose your business';
+  Widget _titleBarSearchBar() {
+    return Obx(() {
+      return TitleBar(
+        title: '',
+        showBackButton: false,
+        showXButton: false,
+        centerTitle: false,
+        titleOptions: [
+          TitleOptions.left(
+            [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.menu, color: Colors.white),
+                    onPressed: controller.openDrawer,
+                    padding: EdgeInsets.zero,
+                  ),
+                  Flexible(
+                    fit: FlexFit.loose,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ClipOval(
+                          child: CachedNetworkImage(
+                            imageUrl: controller
+                                .currentOwnerShopSelected?.shopIcon ??
+                                '',
+                            width: 36,
+                            height: 36,
+                            fit: BoxFit.cover,
+                            placeholder: (context, url) =>
+                                iconPlaceholder(),
+                            errorWidget: (context, url, error) =>
+                                iconPlaceholder(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          fit: FlexFit.loose,
+                          child: Text(
+                            controller.currentOwnerShopSelected
+                                ?.shopName ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          TitleOptions.right(
+              [
+                SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: Material(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => controller.toggleSearchBar(),
+                      child: Center(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 180),
+                          switchInCurve: Curves.easeOut,
+                          switchOutCurve: Curves.easeIn,
+                          transitionBuilder: (child, anim) {
+                            return ScaleTransition(
+                              scale: Tween<double>(begin: 0.85, end: 1.0)
+                                  .animate(anim),
+                              child: FadeTransition(
+                                  opacity: anim, child: child),
+                            );
+                          },
+                          child: Icon(
+                            controller.isSearchEnabled.value
+                                ? Icons.close
+                                : Icons.search,
+                            key: ValueKey(controller.isSearchEnabled.value),
+                            // important
+                            color: AppColors.primary,
+                            size: 24,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
 
-  List<Widget> _manageLeftTitleOptions(bool hasShop) {
-    if (hasShop) {
-      return [
-        IconButton(
-          icon: const Icon(Icons.menu, color: Colors.white),
-          onPressed: controller.openDrawer,
-          padding: EdgeInsets.zero,
-        ),
-      ];
-    } else {
-      return [
-        IconButton(
-          icon: const Icon(Icons.menu, color: Colors.white),
-          onPressed: controller.openDrawer,
-          padding: EdgeInsets.zero,
-        ),
-      ];
-    }
+                SizedBox(width: 16,)
+              ]
+          )
+        ],
+      );
+    });
   }
 
   Widget _shopOwnerList() {
     return Column(
       children: [
-        _buildSearchAndFilters(controller),
+        _animatedSearchBar(controller),
         Expanded(child: _buildProductGrid(controller)),
       ],
     );
   }
 
-  Widget _buildCartBottomBar(HomeController controller, BuildContext context) {
+  Widget _animatedSearchBar(HomeController controller) {
     return Obx(() {
-      if (controller.cartItems.isEmpty) return const SizedBox.shrink();
-
+      final isSearchShow = controller.isSearchEnabled.value;
       return Container(
-        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
+          color: AppColors.primary,
         ),
-        child: SafeArea(
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${controller.totalItems} items',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '\$${controller.total.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF6C63FF),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => _showCartBottomSheet(context, controller),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6C63FF),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: const Text(
-                    'View Cart',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+        child: TweenAnimationBuilder<double>(
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeInOutCubic,
+          tween: Tween(begin: 0.0, end: isSearchShow ? 1.0 : 0.0),
+          builder: (context, t, child) {
+            return ClipRect(
+              clipBehavior: Clip.hardEdge,
+              child: Align(
+                alignment: Alignment.topCenter,
+                heightFactor: t,
+                child: Opacity(
+                  opacity: t.clamp(0.0, 1.0),
+                  child: Transform.scale(
+                    scale: 0.98 + (0.02 * t),
+                    alignment: Alignment.topCenter,
+                    child: child,
                   ),
                 ),
               ),
-            ],
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 46,
+                  child: TextField(
+                    controller: controller.searchController,
+                    focusNode: controller.searchFocusNode,
+                    onChanged: controller.searchProducts,
+                    decoration: InputDecoration(
+                      hintText: 'Search products...',
+                      prefixIcon: const Icon(Icons.search, color: AppColors.primary),
+                      suffixIcon: IconButton(
+                          color: Colors.grey,
+                          iconSize: 24,
+                          onPressed: () {
+                            controller.searchController.clear();
+                            controller.searchProducts('');
+                          },
+                          icon: Icon(Icons.close, color: Colors.grey)
+                      ),
+                      filled: true,
+                      fillColor: Colors.grey[100],
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+              ],
+            ),
           ),
         ),
       );
     });
   }
 
-  void _showCartBottomSheet(BuildContext context, HomeController controller) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => DraggableScrollableSheet(
-        initialChildSize: 0.9,
-        minChildSize: 0.5,
-        maxChildSize: 0.95,
-        builder: (context, scrollController) {
-          return Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            ),
-            child: Column(
-              children: [
-                // Handle bar
-                Container(
-                  margin: const EdgeInsets.only(top: 12, bottom: 8),
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-
-                // Header
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Your Order',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const Divider(height: 1),
-
-                // Cart Items
-                Expanded(
-                  child: Obx(() => ListView.builder(
-                    controller: scrollController,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    itemCount: controller.cartItems.length,
-                    itemBuilder: (context, index) {
-                      final item = controller.cartItems[index];
-                      return _buildCartItem(item, controller);
-                    },
-                  )),
-                ),
-
-                // Summary and Actions
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, -2),
-                      ),
-                    ],
-                  ),
-                  child: SafeArea(
-                    child: Obx(() => Column(
-                      children: [
-                        _buildSummaryRow('Subtotal', controller.subtotal),
-                        const SizedBox(height: 8),
-                        _buildSummaryRow('Tax (10%)', controller.tax),
-                        const Divider(height: 24),
-                        _buildSummaryRow('Total', controller.total, isTotal: true),
-                        const SizedBox(height: 16),
-
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () {
-                                  controller.clearCart();
-                                  Navigator.pop(context);
-                                },
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
-                                  side: const BorderSide(color: Colors.red),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Clear',
-                                  style: TextStyle(
-                                    color: Colors.red,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              flex: 2,
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                  controller.processPayment();
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF6C63FF),
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  elevation: 0,
-                                ),
-                                child: const Text(
-                                  'Payment',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    )),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildSearchAndFilters(HomeController controller) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      color: Colors.white,
-      child: Column(
-        children: [
-          // Search Bar
-          TextField(
-            onChanged: controller.searchProducts,
-            decoration: InputDecoration(
-              hintText: 'Search products...',
-              prefixIcon: const Icon(Icons.search, color: Color(0xFF6C63FF)),
-              filled: true,
-              fillColor: Colors.grey[100],
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Category Filters - Remove Obx, wrap only the selected state
-          SizedBox(
-            height: 45,
-            child: ListView.builder(  // ← Remove Obx here
-              scrollDirection: Axis.horizontal,
-              itemCount: controller.categories.length,
-              itemBuilder: (context, index) {
-                final category = controller.categories[index];
-
-                // Only wrap the part that needs to observe
-                return Obx(() {
-                  final isSelected = controller.selectedCategory.value == category;
-
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: FilterChip(
-                      label: Text(category),
-                      selected: isSelected,
-                      onSelected: (_) => controller.filterByCategory(category),
-                      backgroundColor: Colors.grey[200],
-                      selectedColor: const Color(0xFF6C63FF),
-                      labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : Colors.black87,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      ),
-                      checkmarkColor: Colors.white,
-                    ),
-                  );
-                });
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildProductGrid(HomeController controller) {
     return Obx(() {
-      if (controller.filteredProducts.isEmpty) {
-        return const Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey),
-              SizedBox(height: 16),
-              Text(
-                'No products found',
-                style: TextStyle(fontSize: 16, color: Colors.grey),
+      double _lastTriggerOffset = 0;
+      bool _hidden = false;
+      return Stack(
+        children: [
+          if (controller.filteredProducts.isEmpty)
+            const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey),
+                  SizedBox(height: 16),
+                  Text(
+                    'No products found',
+                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                  ),
+                ],
               ),
-            ],
-          ),
-        );
-      }
+            )
+          else
+            GridView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 16 + 48, 16, 16 + 80),
+              cacheExtent: 1000,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                childAspectRatio: 0.75,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+              ),
+              itemCount: controller.filteredProducts.length,
+              itemBuilder: (context, index) {
+                final product = controller.filteredProducts[index];
+                return RepaintBoundary(
+                  child: _buildProductCard(product, controller),
+                );
+              },
+            ),
 
-      return GridView.builder(
-        padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          childAspectRatio: 0.75,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
-        ),
-        itemCount: controller.filteredProducts.length,
-        itemBuilder: (context, index) {
-          final product = controller.filteredProducts[index];
-          return _buildProductCard(product, controller);
-        },
+          _categoryFilters(),
+          _bottomBarCart()
+        ]
       );
     });
   }
@@ -528,38 +402,48 @@ class HomeView extends BaseView<HomeController> {
           curve: Curves.easeOut,
           child: Builder(
             builder: (cardContext) {
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  // 1) Start rect (product card)
-                  final cardBox = cardContext.findRenderObject() as RenderBox?;
-                  if (cardBox == null) return;
-                  final startPos = cardBox.localToGlobal(Offset.zero);
-                  final startSize = cardBox.size;
+              return
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    // 1) Add to cart FIRST (so the FAB appears)
+                    controller.addToCart(product);
 
-                  // 2) End position (FAB)
-                  final fabBox = controller.fabKey.currentContext?.findRenderObject() as RenderBox?;
-                  final endPos = fabBox != null
-                      ? fabBox.localToGlobal(fabBox.size.center(Offset.zero))
-                      : Offset(
-                    MediaQuery.of(cardContext).size.width - 60,
-                    MediaQuery.of(cardContext).size.height - 120,
-                  );
+                    // 2) Wait a frame for the FAB to render
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      // 3) Start rect (product card)
+                      final cardBox = cardContext.findRenderObject() as RenderBox?;
+                      if (cardBox == null) return;
+                      final startPos = cardBox.localToGlobal(Offset.zero);
+                      final startSize = cardBox.size;
 
-                  // 3) Show flying overlay FIRST (so user sees it immediately)
-                  _showFlyingProductAnimation(
-                    context: cardContext,
-                    product: product,
-                    startPosition: startPos,
-                    startSize: startSize,
-                    endPosition: endPos,
-                  );
+                      // 4) End position (FAB) - now it exists!
+                      RenderBox? fabBox = controller.fabKey.currentContext?.findRenderObject() as RenderBox?;
+                      var endPos = fabBox != null
+                          ? fabBox.localToGlobal(fabBox.size.center(Offset.zero))
+                          : Offset(50, MediaQuery.of(cardContext).size.height - 50,
+                      );
 
-                  // 4) Normal actions (press anim + add to cart + haptics)
-                  controller.tapProduct(product);
-                },
-                child: _productCardUi(product), // extract your UI into a method
-              );
+                      if (!controller.isCartWidgetAnimated.value) {
+                        endPos = Offset(50, MediaQuery.of(cardContext).size.height - 80);
+                      }
+
+                      // 5) Show flying animation
+                      _showFlyingProductAnimation(
+                        context: cardContext,
+                        product: product,
+                        startPosition: startPos,
+                        startSize: startSize,
+                        endPosition: endPos,
+                      );
+                    });
+
+                    // 6) Haptic feedback
+                    HapticFeedback.lightImpact();
+                  },
+                  child: productCardUi(product),
+                );
+
             },
           ),
         ),
@@ -567,87 +451,92 @@ class HomeView extends BaseView<HomeController> {
     });
   }
 
-  Widget _productCardUi(Product product) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
+  Widget productCardUi(Product product) {
+    return Card(
+      elevation: 4,
+      shadowColor: Colors.black.withValues(alpha: 0.15),
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        side: BorderSide.none,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
-          Expanded(
-            flex: 3,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(12),
-                ),
-              ),
-              child: Center(
-                child: Icon(
-                  Icons.fastfood,
-                  size: 48,
-                  color: Colors.grey[400],
-                ),
-              ),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(10),
+          Positioned.fill(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  product.name,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '\$${product.price.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF6C63FF),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: product.stock > 0
-                            ? Colors.green.withValues(alpha: 0.1)
-                            : Colors.red.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        '${product.stock}',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: product.stock > 0 ? Colors.green : Colors.red,
-                          fontWeight: FontWeight.w600,
+                Expanded(
+                  flex: 3,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        child: CachedNetworkImage(
+                          imageUrl: product.imageUrl,
+                          fit: BoxFit.cover,
+                          alignment: Alignment.center,
+                          httpHeaders: const {
+                            'User-Agent': 'Mozilla/5.0',
+                            'Accept':
+                            'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+                          },
+                          placeholder: (context, url) => const Center(
+                            child: Icon(
+                              Icons.fastfood,
+                              size: 48,
+                              color: Colors.grey,
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => const Center(
+                            child: Icon(
+                              Icons.fastfood,
+                              size: 48,
+                              color: Colors.grey,
+                            ),
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Text(
+                    product.name,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
                     ),
-                  ],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
+            ),
+          ),
+
+          // Price badge
+          Positioned(
+            top: 0,
+            right: 0,
+            child: Container(
+              margin: const EdgeInsets.all(4),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: const BorderRadius.all(Radius.circular(16)),
+              ),
+              child: Text(
+                '\$${product.price.toStringAsFixed(2)}',
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
             ),
           ),
         ],
@@ -683,124 +572,6 @@ class HomeView extends BaseView<HomeController> {
 
     overlay.insert(entry);
   }
-
-  Widget _buildCartItem(CartItem item, HomeController controller) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          // Product Info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.product.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '\$${item.product.price.toStringAsFixed(2)}',
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Quantity Controls
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.remove_circle_outline),
-                color: const Color(0xFF6C63FF),
-                iconSize: 24,
-                onPressed: () {
-                  if (item.quantity > 1) {
-                    controller.updateQuantity(item.product.id, item.quantity - 1);
-                  } else {
-                    controller.removeFromCart(item.product.id);
-                  }
-                },
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey[300]!),
-                ),
-                child: Text(
-                  '${item.quantity}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.add_circle_outline),
-                color: const Color(0xFF6C63FF),
-                iconSize: 24,
-                onPressed: () {
-                  controller.updateQuantity(item.product.id, item.quantity + 1);
-                },
-              ),
-            ],
-          ),
-
-          // Total Price
-          SizedBox(
-            width: 70,
-            child: Text(
-              '\$${item.totalPrice.toStringAsFixed(2)}',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-                color: Color(0xFF6C63FF),
-              ),
-              textAlign: TextAlign.right,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSummaryRow(String label, double amount, {bool isTotal = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: isTotal ? 18 : 14,
-            fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-            color: isTotal ? Colors.black : Colors.grey[600],
-          ),
-        ),
-        Text(
-          '\$${amount.toStringAsFixed(2)}',
-          style: TextStyle(
-            fontSize: isTotal ? 20 : 14,
-            fontWeight: isTotal ? FontWeight.bold : FontWeight.w600,
-            color: isTotal ? const Color(0xFF6C63FF) : Colors.black,
-          ),
-        ),
-      ],
-    );
-  }
-
 
   Widget _emptyView() {
     return Obx(() {
@@ -892,5 +663,315 @@ class HomeView extends BaseView<HomeController> {
         ),
       );
     });
+  }
+
+  Widget _bottomBarCart() {
+    final isShowingCart = controller.cartItems.isNotEmpty;
+    return AnimatedPositioned(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+      left: 0,
+      right: 0,
+      bottom: isShowingCart ? 0 : -100, // ← Slide up/down based on cart state
+      onEnd: () {
+        controller.isCartWidgetAnimated.value = isShowingCart;
+        controller.setSafeAreaColor(isShowingCart ? Colors.white : AppColors.backgroundColor);
+      },
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 200),
+        opacity: isShowingCart ? 1.0 : 0.0,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16 + 8),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withValues(alpha: 0.0),
+                Colors.white.withValues(alpha: 0.9),
+              ],
+              stops: const [0.0, 1],
+            ),
+          ),
+          child: Center(
+            child: Row(
+              children: [
+                // left pill (cart count)
+                InkWell(
+                  onTap: () => controller.startCheckout(),
+                  borderRadius: BorderRadius.circular(24),
+                  child: Container(
+                    key: controller.fabKey,
+                    height: 46,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 12,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.shopping_cart, color: Colors.white),
+                        const SizedBox(width: 6),
+                        Text(
+                          '${controller.totalItems}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                // right pill (fills remaining width)
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(26),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 12,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        // price (ellipsizes)
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Total:',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: false,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              Text(
+                                '\$${controller.total.toStringAsFixed(2)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: false,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(width: 12),
+
+                        // button pinned to the end
+                        ElevatedButton(
+                          onPressed: () {
+                            controller.startCheckout();
+                          },
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            backgroundColor: AppColors.primary,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(26),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: const Text(
+                            'View Cart',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _categoryFilters() {
+    return Obx(() {
+      final selectedCategory = controller.selectedCategory.value;
+      return Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.white.withValues(alpha: 0.9),
+              Colors.white.withValues(alpha: 0.0),
+            ],
+            stops: const [0.0, 1],
+          ),
+        ),
+        child: Card(
+            margin: const EdgeInsets.only(top: 8, bottom: 8, left: 16, right: 16),
+            elevation: 4,
+            shadowColor: Colors.black.withValues(alpha: 0.4),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: BorderSide.none,
+            ),
+            color: Colors.white,
+            clipBehavior: Clip.antiAlias,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: SingleChildScrollView(
+              controller: controller.catScrollCtrl,
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                key: controller.catRowKey,
+                children: controller.categories
+                    .asMap()
+                    .entries
+                    .map((entry) {
+                  final index = entry.key;
+                  final category = entry.value;
+                  final isSelected = selectedCategory == category;
+                  final showCrossBtn = (index != 0 && isSelected);
+
+                  return Padding(
+                    // make the item padding
+                    padding: EdgeInsets.only(left: 5, right: 3 + ((index == controller.categories.length - 1) ? 2 : 0)),
+
+                    // attach a Key to a whole group of widgets
+                    child: KeyedSubtree(
+                      key: controller.categoryKeys[index],
+                      child: Material(
+                        color: Colors.transparent,
+                        // InkWell needs a Material ancestor to draw its ripple (ink) effect.
+                        child: InkWell(
+                          onTap: () {
+                            controller.filterByCategory(category);
+                            controller.scrollChipToCenter(index); // center the item
+                          },
+                          borderRadius: BorderRadius.circular(16),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 500),
+                            curve: Curves.easeOutCubic,
+                            constraints: const BoxConstraints(
+                                minWidth: 48, minHeight: 34),
+                            padding: EdgeInsets.fromLTRB(
+                              14,
+                              8,
+                              showCrossBtn ? 8 : 14,
+                              8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.primary
+                                  : Colors.grey.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                AnimatedDefaultTextStyle(
+                                  duration: const Duration(milliseconds: 500),
+                                  curve: Curves.easeOut,
+                                  style: TextStyle(
+                                      color: isSelected ? Colors.white : Colors
+                                          .black87,
+                                      fontWeight:
+                                      isSelected ? FontWeight.bold : FontWeight
+                                          .w600,
+                                      fontSize: 14
+                                  ),
+                                  child: Text(category),
+                                ),
+
+                                AnimatedSize(
+                                  duration: const Duration(milliseconds: 200),
+                                  curve: Curves.easeOut,
+                                  alignment: Alignment.centerLeft,
+                                  child: showCrossBtn
+                                      ? Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const SizedBox(width: 6),
+
+                                      // Close button with its own ink + proper shape
+                                      InkResponse(
+                                        onTap: () {
+                                          controller.filterByCategory('All');
+                                          controller.scrollChipToCenter(0);
+                                        },
+                                        radius: 18,
+                                        containedInkWell: true,
+                                        highlightShape: BoxShape.circle,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(2),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withOpacity(0.3),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(
+                                            Icons.close,
+                                            size: 14,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                      : const SizedBox.shrink(),
+                                ),
+
+
+                                if (showCrossBtn) ...[
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+                      ),
+            ),
+        ),
+      );
+    }
+    );
   }
 }

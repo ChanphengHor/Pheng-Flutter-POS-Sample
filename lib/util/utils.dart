@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -48,5 +49,17 @@ class Utils {
       return false;
     }
     return true;
+  }
+}
+
+extension HexColor on String {
+  Color toColor() {
+    String hexString = this.replaceAll("#", "");
+    if (hexString.length == 6) {
+      hexString = "FF$hexString"; // Add full opacity (FF)
+    }
+    // Parse the hex string as a radix 16 (hexadecimal) integer
+    // If invalid, a default color can be returned (e.g., Colors.black)
+    return Color(int.parse(hexString, radix: 16));
   }
 }

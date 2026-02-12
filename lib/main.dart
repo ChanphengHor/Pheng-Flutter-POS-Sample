@@ -2,7 +2,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pos_sample/app/controllers/theme_controller.dart';
-import 'package:flutter_pos_sample/app/modules/base/base_controller.dart';
 import 'package:get/get.dart';
 
 import 'app/controllers/titlebar_controller.dart';
@@ -10,7 +9,6 @@ import 'app/modules/base/route_observer.dart';
 import 'app/modules/common/title_bar.dart';
 import 'app/network/firestore_service.dart';
 import 'app/routes/app_pages.dart';
-import 'app/theme/app_colors.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -19,7 +17,6 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
 
   // rules_version = '2';
   // service cloud.firestore {
@@ -69,32 +66,40 @@ class MyApp extends StatelessWidget {
         return Obx(() =>
             AnnotatedRegion<SystemUiOverlayStyle>(
               value: themeController.systemUiStyle.value,
-              child: Scaffold(
-                backgroundColor: themeController.safeAreaColor.value,
-                body: Column(
-                  children: [
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOut,
+                color: themeController.safeAreaColor.value,
+                child: Scaffold(
+                  backgroundColor: Colors.transparent,
+                  body: Column(
+                    children: [
 
-                    // Hide TitleBar if showTitleBar is true
-                    if (titleBarController.isShowTitleBar.value)
-                      TitleBar(
-                        title: titleBarController.title.value, // Static title
-                        showBackButton: titleBarController.showBackButton.value,
-                        showXButton: titleBarController.showXButton.value,
-                        centerTitle: titleBarController.centerTitle.value,
-                        backgroundColor: titleBarController.backgroundColor.value,
-                        onBackPressed: titleBarController.onBackPressed.value,
-                        titleOptions: titleBarController.titleOptions.value,
+                      // Hide TitleBar if showTitleBar is true
+                      if (titleBarController.isShowTitleBar.value)
+                        TitleBar(
+                          title: titleBarController.title.value, // Static title
+                          showBackButton: titleBarController.showBackButton.value,
+                          showXButton: titleBarController.showXButton.value,
+                          centerTitle: titleBarController.centerTitle.value,
+                          backgroundColor: titleBarController.backgroundColor.value,
+                          onBackPressed: titleBarController.onBackPressed.value,
+                          titleOptions: titleBarController.titleOptions.value,
+                        ),
+
+                      // All pages render below the TitleBar
+                      Expanded(
+                        child: child ?? SizedBox(),
                       ),
+                    ],
+                  ),
+                  bottomNavigationBar: GetPlatform.isIOS
+                      ? null
+                      : SafeArea(
+                    top: false,
+                    child: const SizedBox.shrink(),
+                  ),
 
-                    // All pages render below the TitleBar
-                    Expanded(
-                      child: child ?? SizedBox(),
-                    ),
-                  ],
-                ),
-                bottomNavigationBar: SafeArea(
-                  top: false,
-                  child: const SizedBox.shrink(),
                 ),
               ),
             )
