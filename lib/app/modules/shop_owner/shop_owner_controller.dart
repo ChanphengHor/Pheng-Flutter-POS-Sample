@@ -63,12 +63,15 @@ class ShopOwnerController extends BaseController {
 
     if (index == -1) return;
 
+    // Update the changed item
     ownerShopList[index] = result;
 
     animateIndex.value = index;
 
+    // set current selected Item!
     final currentSelectedShopOwner = Get.find<HomeController>().currentOwnerShopSelected;
 
+    // change selection by current selectedItem (Only 1 item)
     if (currentSelectedShopOwner != null) {
       ownerShopList.value = ownerShopList.map((e) => e.copyWith(
         isSelected: e.shopId == currentSelectedShopOwner.shopId,

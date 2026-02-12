@@ -67,7 +67,7 @@ class AppPages {
     ),
     GetPage(
         name: _Paths.SIDE_MENU,
-        page: () => const SideMenuView(),
+        page: () => SideMenuView(),
         binding: SideMenuBinding(),
         transition: Transition.noTransition),
     GetPage(

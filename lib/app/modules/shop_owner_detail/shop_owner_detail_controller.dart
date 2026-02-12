@@ -140,9 +140,13 @@ class ShopOwnerDetailController extends BaseController {
         showToast(ToastConfig.showError('Failed to update shop information.'));
         return;
       }
-      // 3) update local state
-      shopOwnerModel = updatedModel; // if not reactive
-      // shopOwnerModelRx.value = updatedModel; // if using Rx<ShopOwnerModel>
+
+      shopOwnerModel = updatedModel;
+
+      // if the item is selected, update the current owner shop selected
+      if (shopOwnerModel.isSelected) {
+        Get.find<HomeController>().setCurrentOwnerShopSelected(shopOwnerModel);
+      }
 
       showToast(ToastConfig.show('Shop information updated successfully.'));
     } catch (e) {

@@ -47,7 +47,7 @@ class HomeView extends BaseView<HomeController> {
                 Expanded(
                   child: GetBuilder<SideMenuController>(
                     init: SideMenuController(),
-                    builder: (_) => const SideMenuView(),
+                    builder: (_) => SideMenuView(),
                   ),
                 ),
               ],
@@ -55,10 +55,10 @@ class HomeView extends BaseView<HomeController> {
           ),
         ),
       ),
-      endDrawer: Drawer(
+      /*endDrawer: Drawer(
         width: MediaQuery.of(context).size.width,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-      ),
+      ),*/
       onDrawerChanged: (isOpened) => {
         //controller.setStatusBarTheme(
         //    (isOpened) ? ThemeController.statusBarDarkIcons : ThemeController.statusBarLightIcons

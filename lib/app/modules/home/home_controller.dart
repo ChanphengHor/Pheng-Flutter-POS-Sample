@@ -36,11 +36,16 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
   void openDrawer() => scaffoldKey.currentState?.openDrawer();
-  void closeDrawer() => scaffoldKey.currentState?.openEndDrawer();
+  Future<void> closeDrawer() async {
+    if (scaffoldKey.currentState?.isDrawerOpen == true) {
+      Get.back(); // closes the drawer
+      await Future.delayed(const Duration(milliseconds: 180));
+    }
+  }
 
   /// ShopOwner List
   final RxList<ShopOwnerModel> shopOwnerList = <ShopOwnerModel>[].obs;
-  int get itemCount => shopOwnerList.length;
+  int get shopOwnerCount => shopOwnerList.length;
   final isShowingTextNotFound = false.obs;
   late final owerListFetched = false.obs;
   final _currentOwnerShopSelected = Rxn<ShopOwnerModel>();
@@ -93,7 +98,6 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
   }
 
   ShopOwnerModel? get currentOwnerShopSelected => _currentOwnerShopSelected.value;
-
 
   void triggerFabBounce() {
     fabBounceTick.value++;
@@ -560,7 +564,7 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
     FullscreenMenu.open(
       child: GetBuilder<SideMenuController>(
         init: SideMenuController(),
-        builder: (_) => const SideMenuView(),
+        builder: (_) => SideMenuView(),
       ),
     );
   }
@@ -646,11 +650,17 @@ class HomeController extends BaseController with GetSingleTickerProviderStateMix
 
       await Future.delayed(const Duration(seconds: 1));
       shopOwnerList.addAll(shopOwner);
+
+      // set the saved ShopID
       if (await SharedPref.containsKey(ShopOwnerModel.kSelectedShopId)) {
         final selectedShopId = await SharedPref.getString(ShopOwnerModel.kSelectedShopId);
         final shopOwnerModel = shopOwnerList.firstWhere((element) => element.shopId == selectedShopId);
+
+        // select shop where the saved shopId the same
         setCurrentOwnerShopSelected(shopOwnerModel);
       } else {
+
+        // select first shop
         setCurrentOwnerShopSelected(shopOwnerList.first);
       }
       result = true;

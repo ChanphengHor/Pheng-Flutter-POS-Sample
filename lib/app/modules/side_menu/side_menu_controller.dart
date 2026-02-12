@@ -15,6 +15,7 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 import '../../../util/shared_pref.dart';
 import '../../controllers/user_controller.dart';
 import '../../core/const/app_const.dart';
+import '../../model/shop_owner_model.dart';
 import '../../routes/app_pages.dart';
 import '../common/title_bar_state.dart';
 import '../status/status_screen.dart';
@@ -47,6 +48,13 @@ class SideMenuController extends BaseController {
         isOnline.value = false;
       }
     });
+  }
+
+  Future<void> gotoShopOwnerDetail(ShopOwnerModel shopOwnerModel) async {
+    final result = await Get.toNamed(
+      Routes.SHOP_OWNER_DETAIL,
+      arguments: shopOwnerModel,
+    );
   }
 
   @override
